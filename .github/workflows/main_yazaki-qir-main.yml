@@ -22,7 +22,7 @@ jobs:
       - name: Set up Python version
         uses: actions/setup-python@v5
         with:
-          python-version: '3.x'
+          python-version: '3.12'
 
       # ---> AQUÍ INSTALAMOS LAS DEPENDENCIAS DE CAIRO PARA EL REPORTE 8D <---
       - name: Install OS dependencies for PDF generation
@@ -42,7 +42,6 @@ jobs:
           name: python-app
           path: |
             .
-            !antenv/
 
       # 🚫 Opting Out of Oryx Build ...
         
