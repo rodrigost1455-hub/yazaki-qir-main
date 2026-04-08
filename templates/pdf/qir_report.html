@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<title>QIR {{ qir_number }}</title>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   YAZAKI 8D REPORT — Compact Table Format
+   Compatible with xhtml2pdf (CSS2 subset only)
+   ═══════════════════════════════════════════════════════════ */
+
+@page {
+  size: A4 portrait;
+  margin: 5mm 5mm 5mm 5mm;
+}
+
+* { margin: 0; padding: 0; }
+
+body {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 7pt;
+  color: #333333;
+  background: #FFFFFF;
+}
+
+/* ─── MAIN TABLE ──────────────────────────────────────── */
+.main-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1.5px solid #333333;
+}
+.main-table td,
+.main-table th {
+  border: 1px solid #999999;
+  padding: 1.5mm 2mm;
+  vertical-align: top;
+  font-size: 7pt;
+  line-height: 1.3;
+}
+
+/* ─── STEP LABEL (left column) ────────────────────────── */
+.step-label {
+  background: #D9E1F2;
+  font-weight: bold;
+  font-size: 7pt;
+  color: #1A2C5B;
+  width: 18%;
+  vertical-align: middle;
+  text-align: left;
+  padding: 2mm 2mm;
+}
+
+/* ─── HEADER CELLS ────────────────────────────────────── */
+.header-row td {
+  background: #1A2C5B;
+  color: #FFFFFF;
+  font-weight: bold;
+  font-size: 8pt;
+  text-align: center;
+  padding: 2mm 3mm;
+}
+
+.sub-header {
+  background: #D9E1F2;
+  font-weight: bold;
+  font-size: 6.5pt;
+  color: #1A2C5B;
+  text-align: center;
+  padding: 1.5mm 2mm;
+}
+
+/* ─── INFO LABEL / VALUE ─────────────────────────────── */
+.lbl {
+  font-size: 6pt;
+  font-weight: bold;
+  color: #C8102E;
+  text-transform: uppercase;
+}
+.val {
+  font-size: 7pt;
+  color: #333333;
+}
+.val-bold {
+  font-size: 7pt;
+  font-weight: bold;
+  color: #333333;
+}
+
+/* ─── INNER TABLES ────────────────────────────────────── */
+.inner-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.inner-table td,
+.inner-table th {
+  border: 1px solid #BBBBBB;
+  padding: 1mm 1.5mm;
+  font-size: 6.5pt;
+  vertical-align: top;
+}
+.inner-table th {
+  background: #E8ECF4;
+  font-weight: bold;
+  color: #1A2C5B;
+  text-align: center;
+  font-size: 6pt;
+}
+
+/* ─── IMAGES ──────────────────────────────────────────── */
+.step-img {
+  max-width: 100%;
+  max-height: 40mm;
+  border: 1px solid #CCCCCC;
+}
+.step-img-small {
+  max-width: 100%;
+  max-height: 28mm;
+  border: 1px solid #CCCCCC;
+}
+.img-caption {
+  font-size: 5pt;
+  color: #666666;
+  text-align: center;
+  font-style: italic;
+}
+
+/* ─── PAGE BREAK ──────────────────────────────────────── */
+.page-break {
+  page-break-before: always;
+}
+
+/* ─── FOOTER ──────────────────────────────────────────── */
+.footer-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 2mm;
+}
+.footer-table td {
+  font-size: 5.5pt;
+  color: #666666;
+  padding: 1mm 2mm;
+}
+
+/* ─── SIGNATURES TABLE ────────────────────────────────── */
+.sig-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 2mm;
+}
+.sig-table td,
+.sig-table th {
+  border: 1px solid #999999;
+  padding: 1.5mm 2mm;
+  font-size: 6.5pt;
+}
+.sig-table th {
+  background: #1A2C5B;
+  color: #FFFFFF;
+  font-weight: bold;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+{# ═══════════════════════════════════════════════════════════
+   PAGE 1 — HEADER + D0 INFO + D1 + D2 + D3
+   ═══════════════════════════════════════════════════════════ #}
+
+<table class="main-table">
+
+  {# ── REPORT HEADER ──────────────────────────────────────── #}
+  <tr class="header-row">
+    <td colspan="4" style="text-align:left; width:25%;">
+      <span style="font-size:9pt;">{{ qir_number }}</span>
+    </td>
+    <td colspan="4" style="text-align:center; width:50%;">
+      <span style="font-size:10pt;">REPORTE 8D &mdash; QUALITY INCIDENT REPORT</span>
+    </td>
+    <td colspan="2" style="text-align:right; width:25%;">
+      <span style="font-size:10pt; letter-spacing:2px;">YAZAKI</span>
+    </td>
+  </tr>
+
+  {# ── D0 — CLAIM INFO ───────────────────────────────────── #}
+  <tr>
+    <td class="step-label" colspan="2" rowspan="2">
+      D0 - Registro Inicial
+    </td>
+    <td colspan="2">
+      <span class="lbl">No. Parte Toyota</span><br/>
+      <span class="val-bold">{{ toyota_pn }}</span>
+    </td>
+    <td colspan="2">
+      <span class="lbl">No. Parte Yazaki</span><br/>
+      <span class="val-bold">{{ yazaki_pn }}</span>
+    </td>
+    <td colspan="2">
+      <span class="lbl">L&iacute;nea de Producto</span><br/>
+      <span class="val">{{ product_line }}</span>
+    </td>
+    <td colspan="2">
+      <span class="lbl">Tipo de Queja</span><br/>
+      <span class="val-bold">{{ complaint_type }}</span>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2">
+      <span class="lbl">Planta Cliente</span><br/>
+      <span class="val">{{ customer_plant }}</span>
+    </td>
+    <td colspan="2">
+      <span class="lbl">Fecha de Manufactura</span><br/>
+      <span class="val">{{ manufacturing_date }}</span>
+    </td>
+    <td colspan="2">
+      <span class="lbl">Fecha de Detecci&oacute;n</span><br/>
+      <span class="val">{{ defect_detected_date }}</span>
+    </td>
+    <td colspan="2">
+      <span class="lbl">QIR Cliente</span><br/>
+      <span class="val">{{ customer_qir }}</span>
+    </td>
+  </tr>
+
+  {# ── D1 — ESTABLISH THE TEAM ────────────────────────────── #}
+  <tr>
+    <td class="step-label" colspan="2"
+        {% if d1_team_members %}rowspan="2"{% endif %}>
+      D1 - Establecer<br/>el Equipo
+    </td>
+    <td class="sub-header" colspan="3">L&iacute;der del Equipo</td>
+    <td class="sub-header" colspan="5">Miembros del Equipo</td>
+  </tr>
+  {% if d1_team_members %}
+  <tr>
+    <td colspan="3">
+      <span class="val-bold">{{ d1_team_leader }}</span>
+    </td>
+    <td colspan="5">
+      <span class="val">{{ d1_team_members }}</span>
+    </td>
+  </tr>
+  {% endif %}
+
+  {# ── D2 — DESCRIBE THE PROBLEM ─────────────────────────── #}
+  <tr>
+    <td class="step-label" colspan="2"
+        rowspan="{% if imgs_d2 %}2{% else %}1{% endif %}">
+      D2 - Describir<br/>el Problema
+    </td>
+    <td colspan="3">
+      <span class="lbl">Defecto Reportado</span><br/>
+      <span class="val">{{ defect_description }}</span>
+      {% if customer_complaint %}
+      <br/><br/>
+      <span class="lbl">Queja del Cliente</span><br/>
+      <span class="val">{{ customer_complaint }}</span>
+      {% endif %}
+    </td>
+    <td colspan="5">
+      <span class="lbl">T&iacute;tulo del Defecto</span><br/>
+      <span class="val-bold">{{ defect_title }}</span>
+      {% if aoi_result and aoi_result != "—" %}
+      <br/><br/>
+      <span class="lbl">Resultado AOI</span>: <span class="val-bold">{{ aoi_result }}</span>
+      &nbsp;&nbsp;
+      <span class="lbl">Resultado EOL</span>: <span class="val-bold">{{ eol_result }}</span>
+      {% endif %}
+      {% if consecutive %}
+      <br/>
+      <span class="lbl">No. Consecutivo</span>: <span class="val">{{ consecutive }}</span>
+      {% endif %}
+    </td>
+  </tr>
+  {% if imgs_d2 %}
+  <tr>
+    <td colspan="8" style="text-align:center; padding:2mm;">
+      <table class="inner-table" style="border:0;">
+        <tr>
+          {% for img in imgs_d2 %}
+          <td style="border:0; text-align:center; width:{{ (100 / imgs_d2|length)|int }}%;">
+            <img class="step-img-small" src="{{ img.src }}" alt="{{ img.caption }}"/>
+            <br/><span class="img-caption">{{ img.caption or img.filename }}</span>
+          </td>
+          {% endfor %}
+        </tr>
+      </table>
+    </td>
+  </tr>
+  {% endif %}
+
+  {# ── D3 — INTERIM CONTAINMENT ACTIONS ──────────────────── #}
+  <tr>
+    <td class="step-label" colspan="2"
+        rowspan="{% if imgs_d3 %}2{% else %}1{% endif %}">
+      D3 - Acciones de<br/>Contenci&oacute;n Interinas
+    </td>
+    <td colspan="4">
+      <span class="lbl">Acciones de Contenci&oacute;n</span><br/>
+      <span class="val">{{ d3_containment_actions }}</span>
+    </td>
+    <td colspan="2">
+      <span class="lbl">Verificaci&oacute;n / Validaci&oacute;n</span><br/>
+      <span class="val">{{ existing_controls }}</span>
+    </td>
+    <td colspan="2">
+      <span class="lbl">Fecha</span><br/>
+      <span class="val">{{ d3_containment_date }}</span>
+    </td>
+  </tr>
+  {% if imgs_d3 %}
+  <tr>
+    <td colspan="8" style="text-align:center; padding:2mm;">
+      <table class="inner-table" style="border:0;">
+        <tr>
+          {% for img in imgs_d3 %}
+          <td style="border:0; text-align:center; width:{{ (100 / imgs_d3|length)|int }}%;">
+            <img class="step-img-small" src="{{ img.src }}" alt="{{ img.caption }}"/>
+            <br/><span class="img-caption">{{ img.caption or img.filename }}</span>
+          </td>
+          {% endfor %}
+        </tr>
+      </table>
+    </td>
+  </tr>
+  {% endif %}
+
+</table>
+
+{# ═══════════════════════════════════════════════════════════
+   PAGE 2 — D4 + D5 + D6 + D7 + D8 + SIGNATURES
+   ═══════════════════════════════════════════════════════════ #}
+<div class="page-break"></div>
+
+<table class="main-table">
+
+  {# ── PAGE 2 HEADER ──────────────────────────────────────── #}
+  <tr class="header-row">
+    <td colspan="3" style="text-align:left; width:25%;">
+      <span style="font-size:9pt;">{{ qir_number }}</span>
+    </td>
+    <td colspan="4" style="text-align:center; width:50%;">
+      <span style="font-size:10pt;">REPORTE 8D (continuaci&oacute;n)</span>
+    </td>
+    <td colspan="3" style="text-align:right; width:25%;">
+      <span style="font-size:10pt; letter-spacing:2px;">YAZAKI</span>
+    </td>
+  </tr>
+
+  {# ── D4 — ROOT CAUSE AND ESCAPE POINTS ─────────────────── #}
+  <tr>
+    <td class="step-label" colspan="2"
+        rowspan="{% if imgs_d4 %}3{% elif d4_five_why %}2{% else %}1{% endif %}">
+      D4 - Causa Ra&iacute;z<br/>y Puntos de Escape
+    </td>
+    <td colspan="4">
+      <span class="lbl">Causa Ra&iacute;z</span><br/>
+      <span class="val">{{ root_cause }}</span>
+    </td>
+    <td colspan="4">
+      <span class="lbl">Punto(s) de Escape</span><br/>
+      <span class="val">{{ preliminary_conclusion }}</span>
+    </td>
+  </tr>
+  {% if d4_five_why %}
+  <tr>
+    <td colspan="4">
+      <span class="lbl">An&aacute;lisis 5 Por Qu&eacute;</span><br/>
+      <span class="val">{{ d4_five_why }}</span>
+    </td>
+    <td colspan="4">
+      <span class="lbl">Diagrama Ishikawa</span><br/>
+      <span class="val">{{ d4_ishikawa }}</span>
+    </td>
+  </tr>
+  {% endif %}
+  {% if imgs_d4 %}
+  <tr>
+    <td colspan="8" style="text-align:center; padding:2mm;">
+      <table class="inner-table" style="border:0;">
+        <tr>
+          {% for img in imgs_d4 %}
+          <td style="border:0; text-align:center; width:{{ (100 / imgs_d4|length)|int }}%;">
+            <img class="step-img" src="{{ img.src }}" alt="{{ img.caption }}"/>
+            <br/><span class="img-caption">{{ img.caption or img.filename }}</span>
+          </td>
+          {% endfor %}
+        </tr>
+      </table>
+    </td>
+  </tr>
+  {% endif %}
+
+  {# ── D5 — PERMANENT CORRECTIVE ACTIONS ─────────────────── #}
+  <tr>
+    <td class="step-label" colspan="2"
+        rowspan="{% if imgs_d5 %}2{% else %}1{% endif %}">
+      D5 - Acciones<br/>Correctivas<br/>Permanentes
+    </td>
+    <td colspan="4">
+      <span class="lbl">Acciones Correctivas Elegidas</span><br/>
+      <span class="val">{{ corrective_actions }}</span>
+    </td>
+    <td colspan="2">
+      <span class="lbl">Verificaci&oacute;n</span><br/>
+      <span class="val">{{ d6_validation_results }}</span>
+    </td>
+    <td colspan="2">
+      <span class="lbl">Fecha</span><br/>
+      <span class="val">{{ d5_completed_at }}</span>
+    </td>
+  </tr>
+  {% if imgs_d5 %}
+  <tr>
+    <td colspan="8" style="text-align:center; padding:2mm;">
+      <table class="inner-table" style="border:0;">
+        <tr>
+          {% for img in imgs_d5 %}
+          <td style="border:0; text-align:center; width:{{ (100 / imgs_d5|length)|int }}%;">
+            <img class="step-img-small" src="{{ img.src }}" alt="{{ img.caption }}"/>
+            <br/><span class="img-caption">{{ img.caption or img.filename }}</span>
+          </td>
+          {% endfor %}
+        </tr>
+      </table>
+    </td>
+  </tr>
+  {% endif %}
+
+  {# ── D6 — IMPLEMENT AND VALIDATE PCA ───────────────────── #}
+  <tr>
+    <td class="step-label" colspan="2"
+        rowspan="{% if imgs_d6 %}2{% else %}1{% endif %}">
+      D6 - Implementar y<br/>Validar Acciones<br/>Correctivas
+    </td>
+    <td colspan="4">
+      <span class="lbl">Acciones Correctivas Implementadas</span><br/>
+      <span class="val">{{ d6_implementation }}</span>
+    </td>
+    <td colspan="2">
+      <span class="lbl">Validaci&oacute;n</span><br/>
+      <span class="val">{{ d6_validation_results }}</span>
+    </td>
+    <td colspan="2">
+      <span class="lbl">Fecha</span><br/>
+      <span class="val">{{ d6_completed_at }}</span>
+    </td>
+  </tr>
+  {% if imgs_d6 %}
+  <tr>
+    <td colspan="8" style="text-align:center; padding:2mm;">
+      <table class="inner-table" style="border:0;">
+        <tr>
+          {% for img in imgs_d6 %}
+          <td style="border:0; text-align:center; width:{{ (100 / imgs_d6|length)|int }}%;">
+            <img class="step-img-small" src="{{ img.src }}" alt="{{ img.caption }}"/>
+            <br/><span class="img-caption">{{ img.caption or img.filename }}</span>
+          </td>
+          {% endfor %}
+        </tr>
+      </table>
+    </td>
+  </tr>
+  {% endif %}
+
+  {# ── D7 — PREVENT RECURRENCE ────────────────────────────── #}
+  <tr>
+    <td class="step-label" colspan="2"
+        rowspan="{% if imgs_d7 %}2{% else %}1{% endif %}">
+      D7 - Prevenir<br/>Recurrencia
+    </td>
+    <td colspan="5">
+      <span class="lbl">Acciones Preventivas</span><br/>
+      <span class="val">{{ preventive_actions }}</span>
+      {% if d7_systemic_actions %}
+      <br/><br/>
+      <span class="lbl">Acciones Sist&eacute;micas</span><br/>
+      <span class="val">{{ d7_systemic_actions }}</span>
+      {% endif %}
+    </td>
+    <td colspan="3">
+      <span class="lbl">Recomendaciones</span><br/>
+      <span class="val">{{ improvement_opportunities }}</span>
+    </td>
+  </tr>
+  {% if imgs_d7 %}
+  <tr>
+    <td colspan="8" style="text-align:center; padding:2mm;">
+      <table class="inner-table" style="border:0;">
+        <tr>
+          {% for img in imgs_d7 %}
+          <td style="border:0; text-align:center; width:{{ (100 / imgs_d7|length)|int }}%;">
+            <img class="step-img-small" src="{{ img.src }}" alt="{{ img.caption }}"/>
+            <br/><span class="img-caption">{{ img.caption or img.filename }}</span>
+          </td>
+          {% endfor %}
+        </tr>
+      </table>
+    </td>
+  </tr>
+  {% endif %}
+
+  {# ── D8 — RECOGNIZE TEAM ────────────────────────────────── #}
+  <tr>
+    <td class="step-label" colspan="2">
+      D8 - Reconocimiento<br/>del Equipo
+    </td>
+    <td colspan="4">
+      <span class="lbl">Lecciones Aprendidas</span><br/>
+      <span class="val">{{ d8_lessons_learned }}</span>
+    </td>
+    <td colspan="4">
+      <span class="lbl">Reconocimiento del Equipo</span><br/>
+      <span class="val">{{ d8_team_recognition }}</span>
+    </td>
+  </tr>
+
+</table>
+
+{# ── IMPROVEMENT ACTIONS TABLE ─────────────────────────── #}
+{% if improvement_actions %}
+<br/>
+<table class="main-table">
+  <tr class="header-row">
+    <td colspan="5" style="text-align:center;">
+      <span style="font-size:8pt;">OPORTUNIDADES DE MEJORA</span>
+    </td>
+  </tr>
+  <tr>
+    <td class="sub-header" style="width:5%;">#</td>
+    <td class="sub-header" style="width:45%;">Actividad</td>
+    <td class="sub-header" style="width:20%;">Responsable</td>
+    <td class="sub-header" style="width:15%;">Fecha L&iacute;mite</td>
+    <td class="sub-header" style="width:15%;">Estado</td>
+  </tr>
+  {% for act in improvement_actions %}
+  <tr>
+    <td style="text-align:center; font-weight:bold;">{{ loop.index }}</td>
+    <td>{{ act.description }}</td>
+    <td>{{ act.responsible }}</td>
+    <td style="text-align:center;">{{ act.due_date }}</td>
+    <td style="text-align:center;">
+      {% if act.completed %}
+        <span style="color:#2E7D32; font-weight:bold;">COMPLETO</span>
+      {% else %}
+        <span style="color:#C8102E;">PENDIENTE</span>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+{# ── SIGNATURES ────────────────────────────────────────── #}
+<table class="sig-table">
+  <tr>
+    <th>Preparado por:</th>
+    <th>Revisado por:</th>
+    <th>Aprobado por:</th>
+  </tr>
+  <tr>
+    <td style="text-align:center;">
+      <br/><br/>
+      <span class="val-bold">{{ prepared_by.name }}</span><br/>
+      <span class="val">{{ prepared_by.title }}</span>
+    </td>
+    <td style="text-align:center;">
+      <br/><br/>
+      <span class="val-bold">{{ reviewed_by.name }}</span><br/>
+      <span class="val">{{ reviewed_by.title }}</span>
+    </td>
+    <td style="text-align:center;">
+      <br/><br/>
+      <span class="val-bold">{{ approved_by.name }}</span><br/>
+      <span class="val">{{ approved_by.title }}</span>
+    </td>
+  </tr>
+</table>
+
+{# ── FOOTER ────────────────────────────────────────────── #}
+<table class="footer-table">
+  <tr>
+    <td>&copy; Yazaki Componentes de M&eacute;xico. Confidencial &ndash; No Distribuir</td>
+    <td style="text-align:right;">Generado: {{ report_date }}</td>
+  </tr>
+</table>
+
+</body>
+</html>

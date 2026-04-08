@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Yazaki QIR — Acceso</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    * { font-family: 'Barlow', sans-serif; }
+    .yazaki-red { color: #C8102E; }
+    .bg-yazaki-red { background-color: #C8102E; }
+    .border-yazaki-red { border-color: #C8102E; }
+    .hover\:bg-yazaki-red-dark:hover { background-color: #9B0D23; }
+    .bg-navy { background-color: #1A2C5B; }
+    .text-navy { color: #1A2C5B; }
+
+    /* Diagonal split background */
+    .split-bg {
+      background: linear-gradient(135deg, #1A2C5B 0%, #1A2C5B 48%, #F5F5F5 48%, #F5F5F5 100%);
+    }
+
+    /* Input focus ring */
+    .input-field:focus {
+      outline: none;
+      border-color: #C8102E;
+      box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.15);
+    }
+
+    /* Animated underline for brand */
+    .brand-underline::after {
+      content: '';
+      display: block;
+      width: 0;
+      height: 3px;
+      background: #C8102E;
+      transition: width 0.4s ease;
+    }
+    .brand-underline:hover::after { width: 100%; }
+
+    /* Loading spinner */
+    .spinner {
+      display: none;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Error shake */
+    @keyframes shake {
+      0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)}
+    }
+    .shake { animation: shake 0.35s ease; }
+  </style>
+</head>
+<body class="h-full split-bg flex items-center justify-center min-h-screen p-4">
+
+  <!-- Brand watermark -->
+  <div class="fixed top-0 left-0 w-full h-full pointer-events-none overflow-hidden select-none" aria-hidden="true">
+    <span class="absolute -top-10 -left-10 text-white/[0.03] font-black text-[22rem] leading-none tracking-tighter">Y</span>
+  </div>
+
+  <div class="relative w-full max-w-4xl flex rounded-2xl shadow-2xl overflow-hidden" style="min-height:520px;">
+
+    <!-- Left panel -->
+    <div class="hidden md:flex flex-col justify-between bg-navy w-2/5 p-10 text-white relative overflow-hidden">
+      <!-- Triangle decoration -->
+      <div class="absolute top-0 right-0 w-0 h-0"
+           style="border-left:80px solid transparent; border-top:80px solid rgba(200,16,46,0.8);"></div>
+
+      <div>
+        <!-- Logo -->
+        <div class="flex items-center gap-2 mb-10">
+          <div class="w-0 h-0" style="border-left:0; border-right:12px solid transparent; border-top:22px solid #C8102E;"></div>
+          <span class="text-3xl font-black tracking-widest">YAZAKI</span>
+        </div>
+
+        <h1 class="text-4xl font-black leading-tight mb-4">
+          Sistema de<br/>
+          <span style="color:#C8102E;">Gestión</span><br/>
+          de Calidad
+        </h1>
+        <p class="text-white/60 text-sm leading-relaxed">
+          Plataforma corporativa de generación automatizada de reportes QIR para Yazaki Componentes de México.
+        </p>
+      </div>
+
+      <div class="space-y-3 text-xs text-white/40">
+        <div class="flex items-center gap-2">
+          <div class="w-1.5 h-1.5 rounded-full bg-green-400"></div>
+          <span>IATF 16949 Compliant</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="w-1.5 h-1.5 rounded-full bg-green-400"></div>
+          <span>Generación PDF automática</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="w-1.5 h-1.5 rounded-full bg-green-400"></div>
+          <span>Control de acceso por roles (RBAC)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right panel: form -->
+    <div class="flex-1 bg-white flex flex-col justify-center px-10 py-12">
+      <!-- Mobile logo -->
+      <div class="flex md:hidden items-center gap-2 mb-8">
+        <div class="w-0 h-0" style="border-left:0; border-right:10px solid transparent; border-top:18px solid #C8102E;"></div>
+        <span class="text-2xl font-black tracking-widest text-gray-800">YAZAKI</span>
+      </div>
+
+      <h2 class="text-3xl font-black text-gray-900 mb-1">Iniciar Sesión</h2>
+      <p class="text-gray-500 text-sm mb-8">Portal exclusivo para personal Yazaki.</p>
+
+      <!-- Error banner -->
+      <div id="error-banner" class="hidden mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+        </svg>
+        <span id="error-text">Credenciales incorrectas.</span>
+      </div>
+
+      <form id="login-form" class="space-y-5" novalidate>
+        <div>
+          <label class="block text-xs font-700 text-gray-600 uppercase tracking-wide mb-1.5" for="email">
+            Correo Corporativo
+          </label>
+          <input
+            id="email"
+            type="email"
+            placeholder="usuario@mx.yazaki.com"
+            autocomplete="username"
+            required
+            class="input-field w-full border border-gray-300 rounded-lg px-4 py-3 text-sm text-gray-800 transition-all duration-200 bg-gray-50 focus:bg-white"
+          />
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label class="block text-xs font-700 text-gray-600 uppercase tracking-wide" for="password">
+              Contraseña
+            </label>
+          </div>
+          <div class="relative">
+            <input
+              id="password"
+              type="password"
+              placeholder="••••••••"
+              autocomplete="current-password"
+              required
+              class="input-field w-full border border-gray-300 rounded-lg px-4 py-3 text-sm text-gray-800 transition-all duration-200 bg-gray-50 focus:bg-white pr-12"
+            />
+            <button type="button" id="toggle-pw"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 transition-colors">
+              <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          id="submit-btn"
+          class="w-full bg-yazaki-red hover:bg-yazaki-red-dark text-white font-700 rounded-lg py-3 text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-[0.98]"
+        >
+          <div class="spinner" id="spinner"></div>
+          <span id="btn-label">Ingresar al Sistema</span>
+        </button>
+      </form>
+
+      <p class="text-xs text-gray-400 text-center mt-8">
+        Acceso exclusivo para personal con correo <strong>@mx.yazaki.com</strong>
+      </p>
+    </div>
+  </div>
+
+<script>
+const form = document.getElementById('login-form');
+const spinner = document.getElementById('spinner');
+const btnLabel = document.getElementById('btn-label');
+const submitBtn = document.getElementById('submit-btn');
+const errorBanner = document.getElementById('error-banner');
+const errorText = document.getElementById('error-text');
+
+// Toggle password visibility
+document.getElementById('toggle-pw').addEventListener('click', () => {
+  const pw = document.getElementById('password');
+  pw.type = pw.type === 'password' ? 'text' : 'password';
+});
+
+function showError(msg) {
+  errorText.textContent = msg;
+  errorBanner.classList.remove('hidden');
+  form.classList.add('shake');
+  setTimeout(() => form.classList.remove('shake'), 400);
+}
+
+function setLoading(loading) {
+  spinner.style.display = loading ? 'block' : 'none';
+  btnLabel.textContent = loading ? 'Verificando…' : 'Ingresar al Sistema';
+  submitBtn.disabled = loading;
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorBanner.classList.add('hidden');
+
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  if (!email || !password) {
+    showError('Completa todos los campos.');
+    return;
+  }
+
+  setLoading(true);
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showError(data.detail || 'Credenciales incorrectas.');
+    } else {
+      // Store JWT in sessionStorage (short-lived; use httpOnly cookie in production)
+      sessionStorage.setItem('qir_token', data.access_token);
+      sessionStorage.setItem('qir_user', JSON.stringify({
+        full_name: data.full_name,
+        role: data.role,
+      }));
+      window.location.href = '/dashboard';
+    }
+  } catch {
+    showError('Error de red. Intenta de nuevo.');
+  } finally {
+    setLoading(false);
+  }
+});
+</script>
+</body>
+</html>

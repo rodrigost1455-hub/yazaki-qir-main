@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Login | Yazaki QMS 8D/QIR</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-container-highest": "#d8e3fb",
+                        "tertiary-container": "#0071b6",
+                        "surface-tint": "#c00014",
+                        "outline-variant": "#e6bdb8",
+                        "on-primary-container": "#ffece9",
+                        "inverse-primary": "#ffb4ab",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-high": "#dee8ff",
+                        "on-primary-fixed-variant": "#93000d",
+                        "tertiary-fixed": "#d0e4ff",
+                        "surface-container-lowest": "#ffffff",
+                        "outline": "#926f6b",
+                        "on-primary": "#ffffff",
+                        "tertiary-fixed-dim": "#9acbff",
+                        "secondary": "#515f74",
+                        "on-secondary-fixed-variant": "#3a485b",
+                        "surface-variant": "#d8e3fb",
+                        "primary": "#ae0011",
+                        "on-tertiary-fixed": "#001d34",
+                        "on-secondary": "#ffffff",
+                        "on-background": "#111c2d",
+                        "inverse-on-surface": "#ecf1ff",
+                        "surface-bright": "#f9f9ff",
+                        "on-error": "#ffffff",
+                        "error": "#ba1a1a",
+                        "surface-dim": "#cfdaf2",
+                        "on-primary-fixed": "#410002",
+                        "secondary-container": "#d5e3fc",
+                        "on-secondary-fixed": "#0d1c2e",
+                        "tertiary": "#00588f",
+                        "surface-container-low": "#f0f3ff",
+                        "secondary-fixed-dim": "#b9c7df",
+                        "on-tertiary-container": "#e7f0ff",
+                        "surface-container": "#e7eeff",
+                        "on-error-container": "#93000a",
+                        "inverse-surface": "#263143",
+                        "surface": "#f9f9ff",
+                        "secondary-fixed": "#d5e3fc",
+                        "on-surface": "#111c2d",
+                        "on-secondary-container": "#57657a",
+                        "primary-fixed-dim": "#ffb4ab",
+                        "primary-fixed": "#ffdad6",
+                        "background": "#f9f9ff",
+                        "primary-container": "#d71920",
+                        "on-surface-variant": "#5d3f3c",
+                        "error-container": "#ffdad6",
+                        "on-tertiary-fixed-variant": "#004a79"
+                    },
+                    fontFamily: {
+                        "headline": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col items-center justify-center relative overflow-hidden">
+<!-- Industrial Aesthetic Background Layer -->
+<div class="absolute inset-0 z-0 opacity-10 grayscale pointer-events-none">
+<img class="w-full h-full object-cover" data-alt="clean modern industrial manufacturing facility with precise machinery and overhead lighting in soft gray tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMT-tx5PW1VY73hn-1PwxdIY8CZdK93iKo-PdFUEU1nUL05pOhmHf64aZPisIp_C5YctGhhXqaP-cQty2hGEVnEOt_mwK_xRWVKyHyXpTJ4o9Qp-1CFfe9uD8D4-ihtPaa0lAMVFYPz-VMKxUQHB51T1xjKrYxFuZSRavUo5GpzChnNLHUaQi6UjhcuHc7-NgcNT0xXmVlZfiS4P9T_M6DX0lSKg9Be3Cjt9VkZoBvnEMHYUIm0aWStlou8WuSPJdKYxPTguSJbw"/>
+</div>
+<!-- Top Bar Component (Suppressed Shell version for Transactional page) -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-6 py-4 bg-slate-50 dark:bg-slate-950">
+<div class="text-xl font-black text-red-700 dark:text-red-500 uppercase tracking-widest font-['Inter']">Yazaki QMS</div>
+<div class="flex gap-4">
+<button class="material-symbols-outlined text-slate-600 hover:bg-slate-200 p-2 rounded transition-colors">language</button>
+<button class="material-symbols-outlined text-slate-600 hover:bg-slate-200 p-2 rounded transition-colors">help</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="z-10 w-full max-w-[1200px] px-6 flex flex-col md:flex-row items-center justify-center gap-12 lg:gap-24">
+<!-- Editorial Side: The Digital Foreman Persona -->
+<div class="hidden lg:flex flex-col max-w-md">
+<span class="text-primary font-bold tracking-[0.2em] text-[0.75rem] uppercase mb-4">Precision Engineering</span>
+<h1 class="text-[3.5rem] font-black leading-[1.1] tracking-tighter text-on-surface mb-6">
+                Quality <br/>Control <br/><span class="text-primary">Interface.</span>
+</h1>
+<p class="text-secondary font-medium text-lg leading-relaxed">
+                Accessing the Yazaki 8D and QIR management ecosystem. Real-time industrial compliance for automotive excellence.
+            </p>
+<div class="mt-12 flex items-center gap-4 p-4 bg-surface-container-low border-l-4 border-primary">
+<span class="material-symbols-outlined text-primary" data-weight="fill" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<span class="text-sm font-bold uppercase tracking-wider text-on-surface-variant">System Status: Secure</span>
+</div>
+</div>
+<!-- Login Card Module -->
+<div class="w-full max-w-[440px]">
+<div class="bg-surface-container-lowest p-10 md:p-12 shadow-[0_12px_32px_-4px_rgba(17,28,45,0.08)] rounded-lg">
+<!-- Branding Anchor -->
+<div class="flex flex-col items-center mb-10">
+<div class="w-24 h-8 bg-primary-container flex items-center justify-center rounded mb-6">
+<span class="text-on-primary-container font-black tracking-widest text-xs">YAZAKI</span>
+</div>
+<h2 class="text-xl font-bold tracking-tight text-on-surface uppercase">System Access</h2>
+<div class="w-12 h-1 bg-primary mt-3"></div>
+</div>
+<!-- Form Section -->
+<form class="space-y-6">
+<div class="space-y-2">
+<label class="text-[0.75rem] font-bold text-secondary uppercase tracking-wider">Employee Email</label>
+<div class="relative group">
+<input class="w-full h-16 px-5 bg-surface-container-low border-none focus:ring-2 focus:ring-primary focus:bg-surface-container-highest transition-all rounded-md text-on-surface font-medium placeholder:text-slate-400" placeholder="username@mx.yazaki.com" required="" type="email"/>
+<span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">alternate_email</span>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<label class="text-[0.75rem] font-bold text-secondary uppercase tracking-wider">Password</label>
+<a class="text-[0.7rem] font-bold text-primary hover:underline uppercase tracking-tighter" href="#">Forgot Password?</a>
+</div>
+<div class="relative group">
+<input class="w-full h-16 px-5 bg-surface-container-low border-none focus:ring-2 focus:ring-primary focus:bg-surface-container-highest transition-all rounded-md text-on-surface font-medium" placeholder="••••••••" required="" type="password"/>
+<span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">lock</span>
+</div>
+</div>
+<div class="pt-4">
+<button class="w-full h-16 bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold text-lg rounded-md hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-3" type="submit">
+<span>Sign In</span>
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+<!-- Instructional Text Block -->
+<div class="mt-8 p-5 bg-surface-container-low rounded-md border-l-4 border-tertiary">
+<div class="flex gap-3">
+<span class="material-symbols-outlined text-tertiary text-xl">info</span>
+<p class="text-[0.8125rem] text-on-surface-variant leading-relaxed">
+                                Acceso exclusivo para personal autorizado con cuenta <span class="font-bold text-tertiary">@mx.yazaki.com</span>. Todos los intentos de acceso son monitoreados.
+                            </p>
+</div>
+</div>
+</form>
+</div>
+</div>
+</main>
+<!-- Footer Component -->
+<footer class="fixed bottom-0 w-full z-20 flex flex-col md:flex-row justify-between items-center px-8 py-6 max-w-7xl mx-auto bg-transparent">
+<div class="text-[0.75rem] uppercase font-bold tracking-wider font-['Inter'] text-slate-500">
+            © Yazaki Corporation. Authorized @mx.yazaki.com access only.
+        </div>
+<div class="flex gap-8 mt-4 md:mt-0">
+<a class="text-[0.75rem] uppercase font-bold tracking-wider font-['Inter'] text-slate-500 hover:text-red-600 transition-opacity duration-200" href="#">Security Policy</a>
+<a class="text-[0.75rem] uppercase font-bold tracking-wider font-['Inter'] text-slate-500 hover:text-red-600 transition-opacity duration-200" href="#">Technical Support</a>
+<a class="text-[0.75rem] uppercase font-bold tracking-wider font-['Inter'] text-slate-500 hover:text-red-600 transition-opacity duration-200" href="#">Privacy</a>
+</div>
+</footer>
+<!-- Decorative Texture Layer -->
+<div class="fixed top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-primary-container to-tertiary z-[60]"></div>
+</body></html>

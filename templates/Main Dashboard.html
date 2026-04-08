@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>YAZAKI Digital Foreman - 8D/QIR Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-dim": "#cfdaf2",
+                        "on-primary-fixed": "#410002",
+                        "on-secondary-fixed-variant": "#3a485b",
+                        "on-background": "#111c2d",
+                        "secondary-fixed-dim": "#b9c7df",
+                        "on-tertiary-container": "#e7f0ff",
+                        "secondary": "#515f74",
+                        "on-secondary": "#ffffff",
+                        "primary-fixed": "#ffdad6",
+                        "on-error-container": "#93000a",
+                        "surface-container": "#e7eeff",
+                        "outline": "#926f6b",
+                        "inverse-surface": "#263143",
+                        "surface-container-highest": "#d8e3fb",
+                        "tertiary-container": "#0071b6",
+                        "error": "#ba1a1a",
+                        "inverse-primary": "#ffb4ab",
+                        "surface-variant": "#d8e3fb",
+                        "on-secondary-fixed": "#0d1c2e",
+                        "background": "#f9f9ff",
+                        "surface-container-high": "#dee8ff",
+                        "error-container": "#ffdad6",
+                        "surface": "#f9f9ff",
+                        "surface-container-low": "#f0f3ff",
+                        "tertiary-fixed": "#d0e4ff",
+                        "on-tertiary-fixed": "#001d34",
+                        "secondary-fixed": "#d5e3fc",
+                        "on-surface-variant": "#5d3f3c",
+                        "on-primary": "#ffffff",
+                        "inverse-on-surface": "#ecf1ff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "on-surface": "#111c2d",
+                        "on-primary-container": "#ffece9",
+                        "surface-tint": "#c00014",
+                        "secondary-container": "#d5e3fc",
+                        "outline-variant": "#e6bdb8",
+                        "on-tertiary-fixed-variant": "#004a79",
+                        "primary": "#ae0011",
+                        "on-error": "#ffffff",
+                        "primary-fixed-dim": "#ffb4ab",
+                        "primary-container": "#d71920",
+                        "on-primary-fixed-variant": "#93000d",
+                        "on-secondary-container": "#57657a",
+                        "tertiary-fixed-dim": "#9acbff",
+                        "tertiary": "#00588f",
+                        "surface-bright": "#f9f9ff"
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "sans-serif"],
+                        "headline": ["Inter", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "label": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen">
+<!-- TopAppBar -->
+<header class="bg-white dark:bg-slate-900 flex justify-between items-center w-full px-6 py-3 border-b border-slate-200 dark:border-slate-800 fixed top-0 z-50 shadow-sm dark:shadow-none">
+<div class="flex items-center gap-8">
+<span class="text-lg font-black tracking-tighter text-red-700 dark:text-red-500 uppercase">YAZAKI Digital Foreman</span>
+<nav class="hidden md:flex gap-6 items-center h-full">
+<a class="text-red-700 dark:text-red-500 font-bold border-b-2 border-red-700 font-sans text-sm tracking-tight py-1" href="#">Dashboard</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors font-sans text-sm font-medium tracking-tight" href="#">Active Claims</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors font-sans text-sm font-medium tracking-tight" href="#">Reports</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="cursor-pointer active:opacity-70 p-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors rounded-full">
+<span class="material-symbols-outlined text-slate-600">notifications</span>
+</div>
+<div class="cursor-pointer active:opacity-70 p-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors rounded-full">
+<span class="material-symbols-outlined text-slate-600">help_outline</span>
+</div>
+<div class="h-8 w-8 rounded-full bg-slate-200 overflow-hidden border border-slate-300">
+<img alt="User Profile Avatar" data-alt="professional portrait of a manufacturing site manager in a clean office setting wearing a white button down shirt" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCc9dsEw-kvi2hfCm6gTgdpWgOmtTrPXwZqxaS4nxE2X9r1ZlUS6Zug6rFEclRsOfztvxjUAGBDsCC3reiX6ye-5QmoFfeRGkafUREugIVK3uGj_4LgktczahiXdR5UJG0Gp-wTlmb4pKeZZZznEc2tjhbyk4IzG6ZbGgo-hn8BrgEtJ94QmhKuHzotTuUt6_AOBjBpsnPz0x27RViTQjHRIUM-Ff9aqnWeAcofmq-6JALIxsD8FSKvcOVBgiFIIw57vco9580eMQ"/>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full flex flex-col pt-20 pb-6 w-64 z-40 border-r border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+<div class="px-6 mb-8">
+<h2 class="text-red-700 dark:text-red-500 font-black font-sans uppercase tracking-widest text-xs">8D/QIR Management</h2>
+<p class="text-slate-400 text-[10px] font-medium tracking-tighter">Precision Quality Control</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 bg-white dark:bg-slate-900 text-red-700 dark:text-red-500 border-l-4 border-red-700 px-4 py-3 ml-[-1px] shadow-sm font-sans uppercase tracking-widest text-xs font-bold active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 text-slate-500 dark:text-slate-400 px-4 py-3 hover:text-red-600 dark:hover:text-red-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all font-sans uppercase tracking-widest text-xs font-bold active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined" data-icon="assignment_late">assignment_late</span>
+<span>Active Claims</span>
+</a>
+<a class="flex items-center gap-3 text-slate-500 dark:text-slate-400 px-4 py-3 hover:text-red-600 dark:hover:text-red-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all font-sans uppercase tracking-widest text-xs font-bold active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span>Reports</span>
+</a>
+<a class="flex items-center gap-3 text-slate-500 dark:text-slate-400 px-4 py-3 hover:text-red-600 dark:hover:text-red-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all font-sans uppercase tracking-widest text-xs font-bold active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+<div class="px-4 mb-6">
+<button class="w-full bg-gradient-to-r from-primary to-primary-container text-white py-4 px-4 rounded-md font-bold text-sm tracking-widest uppercase flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition-transform">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add_circle</span>
+                New Claim
+            </button>
+</div>
+<div class="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-1">
+<a class="flex items-center gap-3 text-slate-400 px-4 py-2 hover:text-slate-900 transition-colors font-sans uppercase tracking-widest text-[10px] font-bold" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="contact_support">contact_support</span>
+<span>Support</span>
+</a>
+<a class="flex items-center gap-3 text-slate-400 px-4 py-2 hover:text-slate-900 transition-colors font-sans uppercase tracking-widest text-[10px] font-bold" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="inventory_2">inventory_2</span>
+<span>Archive</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-64 pt-24 px-10 pb-12">
+<!-- Editorial Header Section -->
+<header class="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 mb-16">
+<div class="max-w-2xl">
+<span class="text-primary font-bold tracking-[0.2em] text-xs uppercase block mb-4">Manufacturing Intelligence Dashboard</span>
+<h1 class="text-5xl md:text-6xl font-black text-on-surface tracking-tighter leading-none mb-6">Total Claims Registry</h1>
+<div class="flex items-baseline gap-4">
+<span class="text-7xl font-light text-primary tracking-tighter">142</span>
+<div class="flex flex-col">
+<span class="text-label-md font-bold uppercase tracking-widest text-slate-500">Active Monitoring</span>
+<span class="text-sm text-slate-400">+12% from previous shift</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-high p-8 flex flex-col gap-4 min-w-[280px]">
+<div class="flex justify-between items-center border-b border-white/50 pb-2">
+<span class="text-[10px] font-black uppercase tracking-widest text-secondary">Facility ID</span>
+<span class="text-sm font-mono font-bold">YAZ-NA-MX-01</span>
+</div>
+<div class="flex justify-between items-center border-b border-white/50 pb-2">
+<span class="text-[10px] font-black uppercase tracking-widest text-secondary">Shift Foreman</span>
+<span class="text-sm font-bold">Rodriguez, A.</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-[10px] font-black uppercase tracking-widest text-secondary">System Status</span>
+<span class="flex items-center gap-2 text-xs font-bold text-tertiary">
+<span class="h-2 w-2 rounded-full bg-tertiary"></span> NOMINAL
+                    </span>
+</div>
+</div>
+</header>
+<!-- Department Bento Grid -->
+<section class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-16">
+<!-- JBD -->
+<div class="bg-surface-container-lowest p-6 rounded-md shadow-sm border-l-4 border-tertiary flex flex-col justify-between aspect-square">
+<div>
+<span class="text-[10px] font-black tracking-widest text-slate-400 uppercase block mb-2">Department</span>
+<h3 class="text-2xl font-black tracking-tight text-on-surface">JBD</h3>
+</div>
+<div class="flex items-end justify-between">
+<div class="flex flex-col">
+<span class="text-4xl font-bold text-on-surface">24</span>
+<span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Active</span>
+</div>
+<div class="text-right">
+<span class="text-xl font-medium text-slate-400">118</span>
+<span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Closed</span>
+</div>
+</div>
+</div>
+<!-- EMD -->
+<div class="bg-surface-container-lowest p-6 rounded-md shadow-sm border-l-4 border-error flex flex-col justify-between aspect-square">
+<div>
+<span class="text-[10px] font-black tracking-widest text-slate-400 uppercase block mb-2">Department</span>
+<h3 class="text-2xl font-black tracking-tight text-on-surface">EMD</h3>
+</div>
+<div class="flex items-end justify-between">
+<div class="flex flex-col">
+<span class="text-4xl font-bold text-error">42</span>
+<span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Active</span>
+</div>
+<div class="text-right">
+<span class="text-xl font-medium text-slate-400">305</span>
+<span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Closed</span>
+</div>
+</div>
+</div>
+<!-- MMD -->
+<div class="bg-surface-container-lowest p-6 rounded-md shadow-sm border-l-4 border-tertiary flex flex-col justify-between aspect-square">
+<div>
+<span class="text-[10px] font-black tracking-widest text-slate-400 uppercase block mb-2">Department</span>
+<h3 class="text-2xl font-black tracking-tight text-on-surface">MMD</h3>
+</div>
+<div class="flex items-end justify-between">
+<div class="flex flex-col">
+<span class="text-4xl font-bold text-on-surface">18</span>
+<span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Active</span>
+</div>
+<div class="text-right">
+<span class="text-xl font-medium text-slate-400">92</span>
+<span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Closed</span>
+</div>
+</div>
+</div>
+<!-- STAMP -->
+<div class="bg-surface-container-lowest p-6 rounded-md shadow-sm border-l-4 border-slate-300 flex flex-col justify-between aspect-square">
+<div>
+<span class="text-[10px] font-black tracking-widest text-slate-400 uppercase block mb-2">Department</span>
+<h3 class="text-2xl font-black tracking-tight text-on-surface">STAMP</h3>
+</div>
+<div class="flex items-end justify-between">
+<div class="flex flex-col">
+<span class="text-4xl font-bold text-on-surface">58</span>
+<span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Active</span>
+</div>
+<div class="text-right">
+<span class="text-xl font-medium text-slate-400">14</span>
+<span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Closed</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Main Data Table / Recent Claims -->
+<section class="bg-surface-container-low rounded-md overflow-hidden">
+<div class="p-8 flex justify-between items-center">
+<h2 class="text-2xl font-bold text-on-surface tracking-tight">Critical Alerts &amp; Recent Claims</h2>
+<div class="flex gap-4">
+<div class="flex items-center bg-white px-4 py-2 rounded-md shadow-sm border border-slate-100">
+<span class="material-symbols-outlined text-slate-400 text-sm mr-2" data-icon="search">search</span>
+<input class="border-none focus:ring-0 text-sm p-0 w-48 placeholder-slate-400" placeholder="Search Claims..." type="text"/>
+</div>
+<button class="bg-surface-container-high text-on-surface px-4 py-2 rounded-md text-xs font-bold uppercase tracking-widest hover:bg-slate-200 transition-colors">
+                        Filter By SLA
+                    </button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-slate-100 dark:bg-slate-800 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+<th class="px-8 py-4">Status</th>
+<th class="px-8 py-4">Claim ID</th>
+<th class="px-8 py-4">Part Number</th>
+<th class="px-8 py-4">Issue Description</th>
+<th class="px-8 py-4">Department</th>
+<th class="px-8 py-4">SLA Logic</th>
+<th class="px-8 py-4 text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-200/50">
+<!-- Claim Row 1: Danger -->
+<tr class="bg-white hover:bg-slate-50 transition-colors">
+<td class="px-8 py-6">
+<span class="bg-primary-container text-on-primary-container text-[10px] font-black px-2 py-1 rounded-full uppercase tracking-widest">Open</span>
+</td>
+<td class="px-8 py-6 font-mono font-bold text-sm">QIR-2023-8842</td>
+<td class="px-8 py-6 text-sm font-medium">882-AF-WIRING</td>
+<td class="px-8 py-6 text-sm text-slate-600 max-w-xs truncate">Connector pin misalignment causing intermittent short circuit in cluster 4.</td>
+<td class="px-8 py-6">
+<span class="text-xs font-bold px-2 py-1 rounded bg-slate-100 uppercase">EMD</span>
+</td>
+<td class="px-8 py-6">
+<div class="flex items-center gap-2">
+<div class="h-2 w-24 bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-error w-[95%]"></div>
+</div>
+<span class="text-[10px] font-black text-error uppercase">Danger</span>
+</div>
+</td>
+<td class="px-8 py-6 text-right">
+<button class="text-primary font-bold text-xs uppercase tracking-widest hover:underline">Review 8D</button>
+</td>
+</tr>
+<!-- Claim Row 2: Warning -->
+<tr class="bg-white hover:bg-slate-50 transition-colors">
+<td class="px-8 py-6">
+<span class="bg-surface-container-high text-on-surface text-[10px] font-black px-2 py-1 rounded-full uppercase tracking-widest">Analysis</span>
+</td>
+<td class="px-8 py-6 font-mono font-bold text-sm">QIR-2023-9012</td>
+<td class="px-8 py-6 text-sm font-medium">441-PX-MOUNT</td>
+<td class="px-8 py-6 text-sm text-slate-600 max-w-xs truncate">Flash on molded edge exceeding tolerance specifications.</td>
+<td class="px-8 py-6">
+<span class="text-xs font-bold px-2 py-1 rounded bg-slate-100 uppercase">MMD</span>
+</td>
+<td class="px-8 py-6">
+<div class="flex items-center gap-2">
+<div class="h-2 w-24 bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-orange-500 w-[60%]"></div>
+</div>
+<span class="text-[10px] font-black text-orange-600 uppercase">Warning</span>
+</div>
+</td>
+<td class="px-8 py-6 text-right">
+<button class="text-primary font-bold text-xs uppercase tracking-widest hover:underline">Review 8D</button>
+</td>
+</tr>
+<!-- Claim Row 3: Normal -->
+<tr class="bg-white hover:bg-slate-50 transition-colors">
+<td class="px-8 py-6">
+<span class="bg-surface-container-high text-on-surface text-[10px] font-black px-2 py-1 rounded-full uppercase tracking-widest">In Progress</span>
+</td>
+<td class="px-8 py-6 font-mono font-bold text-sm">QIR-2023-9115</td>
+<td class="px-8 py-6 text-sm font-medium">STP-99-BASE</td>
+<td class="px-8 py-6 text-sm text-slate-600 max-w-xs truncate">Minor surface oxidation observed on batch 0422.</td>
+<td class="px-8 py-6">
+<span class="text-xs font-bold px-2 py-1 rounded bg-slate-100 uppercase">STAMP</span>
+</td>
+<td class="px-8 py-6">
+<div class="flex items-center gap-2">
+<div class="h-2 w-24 bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-[20%]"></div>
+</div>
+<span class="text-[10px] font-black text-tertiary uppercase">Normal</span>
+</div>
+</td>
+<td class="px-8 py-6 text-right">
+<button class="text-primary font-bold text-xs uppercase tracking-widest hover:underline">Review 8D</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-6 bg-white flex justify-between items-center border-t border-slate-100">
+<span class="text-xs text-slate-400 font-medium">Showing 3 of 142 Active Claims</span>
+<div class="flex gap-2">
+<button class="h-8 w-8 flex items-center justify-center border border-slate-200 rounded-md text-slate-400 hover:bg-slate-50 transition-colors">
+<span class="material-symbols-outlined text-sm">chevron_left</span>
+</button>
+<button class="h-8 w-8 flex items-center justify-center bg-primary text-white rounded-md text-xs font-bold">1</button>
+<button class="h-8 w-8 flex items-center justify-center border border-slate-200 rounded-md text-slate-600 hover:bg-slate-50 transition-colors text-xs font-bold">2</button>
+<button class="h-8 w-8 flex items-center justify-center border border-slate-200 rounded-md text-slate-400 hover:bg-slate-50 transition-colors">
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Contextual Visual Section (Decorative/Industrial) -->
+<section class="mt-16 grid grid-cols-1 md:grid-cols-2 gap-10">
+<div class="relative h-64 rounded-md overflow-hidden group">
+<img alt="Industrial production line" class="w-full h-full object-cover grayscale opacity-50 transition-transform duration-700 group-hover:scale-105" data-alt="dramatic wide angle shot of a clean automated automotive assembly line with orange robotic arms and sharp industrial lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhbAjODsPfvhQ3TULo8ANT_YP6D6dyILiYkqLXa3_pTj7EesENwdlzU_emUcrmiAL7rMmY7FtImzie0BOhmACM0sgqaYx1cxtGQFRH3mUp0FFFoJ9D2lCW0qhAdcXUtRPzbMBYbuXHz4G0Ekun4gOAccry5ZDl-eJKzoQGjO7--eXDeJe6D4M7UO-eWuFHZHYKCraKezRntBqXnHbH2QLKSB3cddvDNa9FcGltggvoKNrgEqwxdjEZ3vcd3abpoBswnOo55y1_pA"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent"></div>
+<div class="absolute bottom-6 left-6">
+<h4 class="text-2xl font-black text-on-surface uppercase tracking-tighter">Line Efficiency Analysis</h4>
+<p class="text-xs text-slate-500 font-bold uppercase tracking-widest mt-1">Cross-reference claim data with machine uptime</p>
+</div>
+</div>
+<div class="bg-primary/5 p-10 rounded-md flex flex-col justify-center">
+<h4 class="text-sm font-black text-primary uppercase tracking-[0.3em] mb-4">Urgent Action Required</h4>
+<p class="text-lg text-on-surface leading-relaxed mb-8">
+                    EMD department has exceeded the 24-hour initial containment SLA on <span class="font-bold underline">3 claims</span>. Immediate supervisor intervention requested to prevent escalation to Level 2.
+                </p>
+<div class="flex gap-4">
+<button class="bg-primary text-white py-3 px-6 rounded-md font-bold text-xs uppercase tracking-widest shadow-md">Dispatch Alert</button>
+<button class="text-on-surface font-bold text-xs uppercase tracking-widest py-3 px-6 border border-slate-300 rounded-md">View EMD Log</button>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full bg-white dark:bg-slate-900 flex justify-around items-center py-4 border-t border-slate-200 dark:border-slate-800 z-50">
+<a class="flex flex-col items-center gap-1 text-red-700" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="text-[10px] font-bold uppercase tracking-tighter">Home</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-400" href="#">
+<span class="material-symbols-outlined" data-icon="assignment_late">assignment_late</span>
+<span class="text-[10px] font-bold uppercase tracking-tighter">Claims</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-400" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="text-[10px] font-bold uppercase tracking-tighter">Reports</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-400" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="text-[10px] font-bold uppercase tracking-tighter">Menu</span>
+</a>
+</nav>
+</body></html>

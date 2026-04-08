@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Yazaki QIR — Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    * { font-family: 'Barlow', sans-serif; }
+    .input-field:focus { outline:none; border-color:#C8102E; box-shadow:0 0 0 3px rgba(200,16,46,0.12); }
+    textarea:focus    { outline:none; border-color:#C8102E; box-shadow:0 0 0 3px rgba(200,16,46,0.12); }
+    select:focus      { outline:none; border-color:#C8102E; box-shadow:0 0 0 3px rgba(200,16,46,0.12); }
+    .badge-ABIERTO    { background:#FFF3CD; color:#856404; border:1px solid #FFECB5; }
+    .badge-EN_PROCESO { background:#CCE5FF; color:#004085; border:1px solid #B8DAFF; }
+    .badge-CERRADO    { background:#D4EDDA; color:#155724; border:1px solid #C3E6CB; }
+    .badge-CANCELADO  { background:#F8D7DA; color:#721C24; border:1px solid #F5C6CB; }
+    #modal-overlay { backdrop-filter: blur(3px); }
+    .drop-zone { transition: border-color 0.2s, background-color 0.2s; }
+    .drop-zone.drag-over { border-color:#C8102E !important; background:#FFF5F6 !important; }
+    .action-row:not(:last-child) { border-bottom: 1px solid #F3F4F6; }
+    ::-webkit-scrollbar { width:6px; height:6px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:#D1D5DB; border-radius:3px; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+    .fade-in { animation: fadeIn 0.25s ease both; }
+    .spinner { width:16px; height:16px; border:2px solid rgba(255,255,255,0.35); border-top-color:white; border-radius:50%; animation:spin 0.7s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    #toast { transition: opacity 0.3s, transform 0.3s; }
+    #toast.hide { opacity:0; transform:translateY(8px); }
+    .tab-btn.active { background:#C8102E; color:white; }
+    .tab-btn { transition: background 0.15s, color 0.15s; }
+    .step-pill { transition: all 0.2s; cursor:pointer; }
+    .step-pill.done   { background:#D1FAE5; color:#065F46; border:1px solid #6EE7B7; }
+    .step-pill.active { background:#1A2C5B; color:white;   border:1px solid #1A2C5B; }
+    .step-pill.locked { background:#F3F4F6; color:#9CA3AF; border:1px solid #E5E7EB; cursor:not-allowed; opacity:0.6; }
+    .step-content { display:none; }
+    .step-content.active { display:block; animation: fadeIn 0.2s ease; }
+  </style>
+</head>
+<body class="bg-gray-100 h-full flex flex-col">
+
+<nav class="bg-[#1A2C5B] shadow-xl z-30 sticky top-0">
+  <div class="px-4 sm:px-6 py-0 flex items-center h-14">
+    <div class="flex items-center gap-2 mr-6 flex-shrink-0">
+      <div class="w-0 h-0" style="border-left:0;border-right:11px solid transparent;border-top:20px solid #C8102E;"></div>
+      <span class="text-white text-lg font-black tracking-widest">YAZAKI</span>
+      <span class="text-white/30 font-light text-xs hidden sm:block ml-1">QIR Generator</span>
+    </div>
+    <div class="hidden md:flex items-center gap-1 h-full">
+      <button onclick="showView('list')"   id="tab-list"   class="tab-btn active px-4 py-1.5 rounded-md text-xs font-700 uppercase tracking-wide">Reclamos</button>
+      <button onclick="showView('create')" id="tab-create" class="tab-btn text-white/60 hover:text-white px-4 py-1.5 rounded-md text-xs font-700 uppercase tracking-wide">+ Nuevo QIR</button>
+    </div>
+    <div class="ml-auto flex items-center gap-3">
+      <div class="relative hidden sm:block">
+        <input id="search-input" type="search" placeholder="Buscar reclamo…" class="bg-white/10 text-white placeholder-white/40 text-xs rounded-lg px-3 py-1.5 w-48 focus:outline-none focus:ring-1 focus:ring-white/30 focus:w-60 transition-all"/>
+      </div>
+      <div class="text-right hidden sm:block">
+        <div id="nav-user" class="text-white text-xs font-600">—</div>
+        <div id="nav-role" class="text-white/40 text-[10px] uppercase tracking-wide">—</div>
+      </div>
+      <div class="relative">
+        <button onclick="toggleNotifPanel()" class="text-white/50 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors relative">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          <span id="notif-badge" class="hidden absolute -top-0.5 -right-0.5 bg-[#C8102E] text-white text-[9px] font-900 rounded-full w-4 h-4 flex items-center justify-center"></span>
+        </button>
+        <div id="notif-panel" class="hidden absolute right-0 top-9 w-72 bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden">
+          <div class="bg-[#1A2C5B] px-4 py-2.5 flex items-center justify-between">
+            <span class="text-white text-xs font-700">Notificaciones SLA</span>
+            <button onclick="markAllRead()" class="text-white/60 hover:text-white text-[10px]">Marcar todo leído</button>
+          </div>
+          <div id="notif-list" class="max-h-64 overflow-y-auto p-2"></div>
+        </div>
+      </div>
+      <button onclick="showView('register')" title="Registrar usuario" class="text-white/50 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors hidden md:block">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+      </button>
+      <button onclick="logout()" title="Cerrar sesión" class="text-white/50 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="md:hidden flex border-t border-white/10 px-2 pb-0">
+    <button onclick="showView('list')"   id="mob-tab-list"   class="flex-1 text-center py-2 text-white/60 text-xs font-700 uppercase border-b-2 border-transparent">Reclamos</button>
+    <button onclick="showView('create')" id="mob-tab-create" class="flex-1 text-center py-2 text-white/60 text-xs font-700 uppercase border-b-2 border-transparent">+ Nuevo</button>
+  </div>
+</nav>
+
+<div class="flex-1 overflow-hidden flex">
+
+<!-- VIEW: LIST -->
+<div id="view-list" class="flex-1 overflow-y-auto p-4 sm:p-6">
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+    <div class="bg-white rounded-xl shadow-sm p-4 border-l-4 border-[#C8102E]"><div class="text-2xl font-black text-gray-800" id="stat-total">—</div><div class="text-xs text-gray-500 uppercase tracking-wide mt-0.5">Total</div></div>
+    <div class="bg-white rounded-xl shadow-sm p-4 border-l-4 border-amber-400"><div class="text-2xl font-black text-gray-800" id="stat-open">—</div><div class="text-xs text-gray-500 uppercase tracking-wide mt-0.5">Abiertos</div></div>
+    <div class="bg-white rounded-xl shadow-sm p-4 border-l-4 border-blue-500"><div class="text-2xl font-black text-gray-800" id="stat-wip">—</div><div class="text-xs text-gray-500 uppercase tracking-wide mt-0.5">En Proceso</div></div>
+    <div class="bg-white rounded-xl shadow-sm p-4 border-l-4 border-green-500"><div class="text-2xl font-black text-gray-800" id="stat-closed">—</div><div class="text-xs text-gray-500 uppercase tracking-wide mt-0.5">Cerrados</div></div>
+  </div>
+  <div class="flex flex-wrap gap-2 mb-4">
+    <button onclick="filterStatus('')"           id="f-all"        class="filter-btn bg-[#1A2C5B] text-white text-xs px-3 py-1.5 rounded-full font-600">Todos</button>
+    <button onclick="filterStatus('ABIERTO')"    id="f-ABIERTO"    class="filter-btn bg-white border border-gray-200 text-gray-600 text-xs px-3 py-1.5 rounded-full font-600">Abiertos</button>
+    <button onclick="filterStatus('EN_PROCESO')" id="f-EN_PROCESO" class="filter-btn bg-white border border-gray-200 text-gray-600 text-xs px-3 py-1.5 rounded-full font-600">En Proceso</button>
+    <button onclick="filterStatus('CERRADO')"    id="f-CERRADO"    class="filter-btn bg-white border border-gray-200 text-gray-600 text-xs px-3 py-1.5 rounded-full font-600">Cerrados</button>
+  </div>
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 border-b border-gray-100">
+          <tr>
+            <th class="text-left px-5 py-3 text-xs font-700 text-gray-500 uppercase tracking-wide">No. Control</th>
+            <th class="text-left px-5 py-3 text-xs font-700 text-gray-500 uppercase tracking-wide hidden sm:table-cell">Defecto</th>
+            <th class="text-left px-5 py-3 text-xs font-700 text-gray-500 uppercase tracking-wide hidden md:table-cell">SLA</th>
+            <th class="text-left px-5 py-3 text-xs font-700 text-gray-500 uppercase tracking-wide">Estado / Paso</th>
+            <th class="text-right px-5 py-3 text-xs font-700 text-gray-500 uppercase tracking-wide">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="claims-body">
+          <tr><td colspan="5" class="text-center text-gray-400 py-16 text-sm"><div class="flex flex-col items-center gap-2"><svg class="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Cargando reclamos…</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW: CREATE -->
+<div id="view-create" class="hidden flex-1 overflow-y-auto p-4 sm:p-6">
+  <div class="max-w-4xl mx-auto">
+    <div class="flex items-center justify-between mb-6">
+      <div><h2 class="text-2xl font-black text-gray-900">Nuevo Reporte QIR</h2><p class="text-gray-500 text-sm mt-0.5">Completa los campos de identificación. Los pasos 8D se llenan después en el detalle.</p></div>
+      <button onclick="showView('list')" class="text-gray-500 hover:text-gray-800 text-sm">← Volver</button>
+    </div>
+    <form id="qir-form" class="space-y-6" novalidate>
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="bg-[#1A2C5B] px-6 py-3 flex items-center gap-2">
+          <div class="w-0 h-0" style="border-left:0;border-right:8px solid transparent;border-top:14px solid #C8102E;"></div>
+          <span class="text-white font-700 text-sm uppercase tracking-wide">Tipo de Queja</span>
+        </div>
+        <div class="p-6">
+          <div class="flex items-center gap-6">
+            <label class="flex items-center gap-3 cursor-pointer group">
+              <input type="radio" name="is_official" value="true" class="w-4 h-4 accent-[#C8102E]"/>
+              <span class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1 bg-red-50 border border-red-200 text-red-700 text-xs font-700 px-3 py-1.5 rounded-full group-hover:bg-red-100 transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                  OFICIAL
+                </span>
+                <span class="text-xs text-gray-500">Queja formal del cliente</span>
+              </span>
+            </label>
+            <label class="flex items-center gap-3 cursor-pointer group">
+              <input type="radio" name="is_official" value="false" checked class="w-4 h-4 accent-[#1A2C5B]"/>
+              <span class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1 bg-gray-100 border border-gray-200 text-gray-600 text-xs font-700 px-3 py-1.5 rounded-full group-hover:bg-gray-200 transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  NO OFICIAL
+                </span>
+                <span class="text-xs text-gray-500">Reporte interno / preventivo</span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="bg-[#1A2C5B] px-6 py-3 flex items-center gap-2">
+          <div class="w-0 h-0" style="border-left:0;border-right:8px solid transparent;border-top:14px solid #C8102E;"></div>
+          <span class="text-white font-700 text-sm uppercase tracking-wide">Identificación del Reclamo</span>
+        </div>
+        <div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div><label class="field-label">No. de Control *</label><input name="control_number" type="text" required placeholder="QIR 21-0040B-934W-XXXX" class="input-field field-input"/></div>
+          <div><label class="field-label">No. QIR Cliente</label><input name="customer_qir_number" type="text" placeholder="Número del cliente" class="input-field field-input"/></div>
+          <div><label class="field-label">No. Parte Cliente</label><input name="toyota_part_number" type="text" placeholder="Ej. L1M810C666GF" class="input-field field-input"/></div>
+          <div><label class="field-label">No. Parte Yazaki</label><input name="yazaki_part_number" type="text" placeholder="74705768" class="input-field field-input"/></div>
+          <div><label class="field-label">No. Parte Etiqueta</label><input name="label_part_number" type="text" placeholder="24I05-5992" class="input-field field-input"/></div>
+          <div><label class="field-label">No. Consecutivo</label><input name="consecutive_number" type="text" placeholder="5992" class="input-field field-input"/></div>
+          <div><label class="field-label">Línea de Producto</label><input name="product_line" type="text" placeholder="E00E8201" class="input-field field-input"/></div>
+          <div><label class="field-label">Planta / Secuencia</label><input name="plant_sequence" type="text" placeholder="Seq 002 / 98690" class="input-field field-input"/></div>
+          <div><label class="field-label">Planta Cliente</label><input name="customer_plant" type="text" placeholder="TMMC Cambridge" class="input-field field-input"/></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="bg-[#1A2C5B] px-6 py-3 flex items-center gap-2">
+          <div class="w-0 h-0" style="border-left:0;border-right:8px solid transparent;border-top:14px solid #C8102E;"></div>
+          <span class="text-white font-700 text-sm uppercase tracking-wide">Fechas</span>
+        </div>
+        <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div><label class="field-label">Fecha de Manufactura (YED)</label><input name="manufacturing_date" type="datetime-local" class="input-field field-input"/></div>
+          <div><label class="field-label">Fecha de Detección del Defecto</label><input name="defect_detected_date" type="datetime-local" class="input-field field-input"/></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="bg-[#C8102E] px-6 py-3"><span class="text-white font-700 text-sm uppercase tracking-wide">Descripción del Defecto</span></div>
+        <div class="p-6 space-y-5">
+          <div><label class="field-label">Título del Defecto *</label><input name="defect_title" type="text" required placeholder="Ej. Solder contamination inside terminals" class="input-field field-input"/></div>
+          <div><label class="field-label">Descripción Detallada *</label><textarea name="defect_description" rows="4" required placeholder="Descripción completa del defecto reportado por el cliente…" class="input-field field-input resize-none"></textarea></div>
+          <div><label class="field-label">Queja del Cliente</label><textarea name="customer_complaint" rows="3" placeholder="Texto de la queja o QIR del cliente…" class="input-field field-input resize-none"></textarea></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="bg-[#1A2C5B] px-6 py-3 flex items-center gap-2">
+          <div class="w-0 h-0" style="border-left:0;border-right:8px solid transparent;border-top:14px solid #C8102E;"></div>
+          <span class="text-white font-700 text-sm uppercase tracking-wide">Logs de Máquina (AOI / EOL)</span>
+        </div>
+        <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div><label class="field-label">Cadena de Log AOI</label><textarea name="aoi_log_text" rows="3" placeholder="827300R200A-74705768-24I05-5992,..." class="input-field field-input font-mono text-xs resize-none"></textarea></div>
+          <div><label class="field-label">Cadena de Log EOL</label><textarea name="eol_log_text" rows="3" placeholder="827300R200A-74705768-24I05-5992,..." class="input-field field-input font-mono text-xs resize-none"></textarea></div>
+          <div><label class="field-label">Resultado AOI</label><select name="aoi_result" class="input-field field-input"><option value="">— Seleccionar —</option><option value="OK">OK</option><option value="NG">NG</option></select></div>
+          <div><label class="field-label">Resultado EOL</label><select name="eol_result" class="input-field field-input"><option value="">— Seleccionar —</option><option value="OK">OK</option><option value="NG">NG</option></select></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="bg-[#1A2C5B] px-6 py-3"><span class="text-white font-700 text-sm uppercase tracking-wide">Firmantes del Reporte</span></div>
+        <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div><label class="field-label">Revisado por (Supervisor)</label><select name="reviewed_by_id" id="select-reviewed" class="input-field field-input"><option value="">— Seleccionar —</option></select></div>
+          <div><label class="field-label">Aprobado por (Gerente)</label><select name="approved_by_id" id="select-approved" class="input-field field-input"><option value="">— Seleccionar —</option></select></div>
+        </div>
+      </div>
+      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-5 text-sm text-blue-800">
+        <div class="font-700 mb-1">⏱ SLA Automático</div>
+        Al crear el reclamo, el sistema calcula automáticamente: <strong>3D → 24 horas</strong> y <strong>8D → 15 días naturales</strong>.
+      </div>
+      <div class="flex justify-end gap-3 pb-4">
+        <button type="button" onclick="showView('list')" class="px-6 py-2.5 border border-gray-200 text-gray-600 rounded-xl text-sm hover:bg-gray-50 transition-colors">Cancelar</button>
+        <button type="submit" id="qir-submit-btn" class="px-8 py-2.5 bg-[#C8102E] hover:bg-[#9B0D23] text-white rounded-xl text-sm font-700 transition-all flex items-center gap-2 shadow-md hover:shadow-lg">
+          <div id="qir-spinner" class="spinner hidden"></div>
+          <span id="qir-btn-label">Crear Reporte QIR</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- VIEW: REGISTER -->
+<div id="view-register" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 flex justify-center">
+  <div class="w-full max-w-xl">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-2xl font-black text-gray-900">Registrar Usuario</h2>
+      <button onclick="showView('list')" class="text-gray-500 text-sm">← Volver</button>
+    </div>
+    <div id="reg-err" class="hidden mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm"></div>
+    <div id="reg-ok"  class="hidden mb-4 p-3 rounded-lg bg-green-50 border border-green-200 text-green-700 text-sm"></div>
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 space-y-5">
+      <div><label class="field-label">Correo Corporativo *</label><input id="r-email" type="email" placeholder="nombre@mx.yazaki.com" class="input-field field-input"/></div>
+      <div><label class="field-label">Nombre Completo *</label><input id="r-name" type="text" placeholder="Ej. Juan Ramírez" class="input-field field-input"/></div>
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="field-label">Puesto</label><input id="r-title" type="text" placeholder="Quality Engineer" class="input-field field-input"/></div>
+        <div><label class="field-label">Planta</label><input id="r-plant" type="text" placeholder="Durango P84" class="input-field field-input"/></div>
+      </div>
+      <div><label class="field-label">Rol *</label><select id="r-role" class="input-field field-input"><option value="INGENIERO">Ingeniero</option><option value="SUPERVISOR">Supervisor</option><option value="GERENTE">Gerente</option></select></div>
+      <div><label class="field-label">Contraseña *</label><input id="r-pass" type="password" placeholder="Mín. 8 chars, mayúscula, número, especial" class="input-field field-input"/></div>
+      <button onclick="registerUser()" class="w-full bg-[#1A2C5B] hover:bg-[#132047] text-white font-700 rounded-xl py-3 text-sm transition-all">Registrar Usuario</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- DETAIL MODAL -->
+<div id="modal-overlay" class="fixed inset-0 bg-black/50 z-50 hidden flex items-start justify-center overflow-y-auto p-4 sm:p-8">
+  <div id="modal-card" class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl my-4 fade-in">
+    <div class="bg-[#1A2C5B] rounded-t-2xl px-6 py-4 flex items-center justify-between">
+      <div><div class="text-white font-900 text-lg" id="modal-title">—</div><div class="text-white/50 text-xs mt-0.5" id="modal-subtitle">—</div></div>
+      <button onclick="closeModal()" class="text-white/60 hover:text-white p-1"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    </div>
+    <div id="modal-body" class="p-6 space-y-4 overflow-y-auto max-h-[70vh]"></div>
+    <div class="border-t border-gray-100 px-6 py-4 flex flex-wrap gap-3">
+      <button onclick="downloadPDF()" class="flex items-center gap-2 bg-[#C8102E] hover:bg-[#9B0D23] text-white text-sm font-700 rounded-xl px-5 py-2 transition-all shadow-sm">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Descargar PDF
+      </button>
+      <button onclick="openUploadModal()" class="flex items-center gap-2 bg-[#1A2C5B] hover:bg-[#132047] text-white text-sm font-600 rounded-xl px-5 py-2 transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        Subir Imágenes
+      </button>
+      <button id="btn-extension" onclick="openExtensionModal()" class="hidden flex items-center gap-2 border border-amber-400 text-amber-700 hover:bg-amber-50 text-sm font-600 rounded-xl px-4 py-2 transition-all">
+        📅 Solicitar Extensión
+      </button>
+      <button onclick="closeModal()" class="ml-auto border border-gray-200 text-gray-500 text-sm rounded-xl px-5 py-2 hover:bg-gray-50 transition-colors">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div id="upload-overlay" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg fade-in">
+    <div class="bg-[#1A2C5B] rounded-t-2xl px-6 py-4 flex items-center justify-between">
+      <span class="text-white font-700">Subir Evidencia Fotográfica</span>
+      <button onclick="closeUploadModal()" class="text-white/60 hover:text-white"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    </div>
+    <div class="p-6 space-y-4">
+      <div><label class="field-label">Tipo de Imagen</label><select id="upload-type" class="input-field field-input"><option value="DEFECTO">Defecto Reportado</option><option value="AOI_LOG">Log AOI</option><option value="EOL_LOG">Log EOL</option><option value="RECREACION">Recreación del Defecto</option><option value="PROCESO">Proceso de Soldadura</option><option value="INSPECCION">Inspección Conector B-to-B</option><option value="OTRO">Otro</option></select></div>
+      <div><label class="field-label">Descripción / Leyenda</label><input id="upload-caption" type="text" placeholder="Ej. Muestra #1 — dross sobre terminales" class="input-field field-input"/></div>
+      <div id="drop-zone" class="drop-zone border-2 border-dashed border-gray-200 rounded-xl p-8 text-center cursor-pointer hover:border-[#C8102E] hover:bg-red-50/30 transition-all" onclick="document.getElementById('file-input').click()" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event)">
+        <svg class="w-8 h-8 text-gray-300 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <p class="text-sm text-gray-500">Arrastra una imagen aquí o <span class="text-[#C8102E] font-600">haz clic</span></p>
+        <p class="text-xs text-gray-400 mt-1">JPG, PNG, WEBP — máx. 10 MB</p>
+      </div>
+      <input id="file-input" type="file" accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="previewFile(event)"/>
+      <div id="file-preview" class="hidden flex items-center gap-3 bg-gray-50 rounded-xl p-3">
+        <img id="preview-img" class="w-14 h-14 object-cover rounded-lg"/>
+        <div class="flex-1 min-w-0"><div id="preview-name" class="text-sm font-600 text-gray-800 truncate"></div><div id="preview-size" class="text-xs text-gray-400"></div></div>
+        <button onclick="clearFile()" class="text-gray-400 hover:text-red-500"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+      </div>
+      <button onclick="uploadImage()" class="w-full bg-[#C8102E] hover:bg-[#9B0D23] text-white font-700 rounded-xl py-3 text-sm transition-all flex items-center justify-center gap-2">
+        <div id="upload-spinner" class="spinner hidden"></div><span id="upload-btn-label">Subir Imagen</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- EXTENSION MODAL -->
+<div id="ext-overlay" class="fixed inset-0 bg-black/60 z-[60] hidden flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md fade-in">
+    <div class="bg-[#1A2C5B] rounded-t-2xl px-6 py-4 flex items-center justify-between">
+      <span class="text-white font-700">Solicitar Extensión de Fecha Límite</span>
+      <button onclick="closeExtensionModal()" class="text-white/60 hover:text-white"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    </div>
+    <div class="p-6 space-y-4">
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">⚠️ Máximo 2 extensiones por reclamo. Esta acción queda registrada en el historial.</div>
+      <div><label class="field-label">Nueva Fecha Límite *</label><input id="ext-date" type="datetime-local" class="field-input input-field"/></div>
+      <div><label class="field-label">Justificación *</label><textarea id="ext-reason" rows="3" class="field-input input-field resize-none" placeholder="Razón técnica o de negocio (mín. 10 caracteres)..."></textarea></div>
+      <button onclick="submitExtension()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-700 rounded-xl py-3 text-sm transition-all">Confirmar Extensión</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="fixed bottom-6 right-6 z-[100] hide">
+  <div id="toast-inner" class="bg-gray-900 text-white text-sm px-5 py-3 rounded-xl shadow-lg flex items-center gap-2 max-w-xs">
+    <span id="toast-icon">✓</span><span id="toast-msg"></span>
+  </div>
+</div>
+
+<style>
+.field-label { display:block; font-size:0.7rem; font-weight:700; color:#6B7280; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.375rem; }
+.field-input { width:100%; border:1px solid #E5E7EB; border-radius:0.5rem; padding:0.625rem 1rem; font-size:0.875rem; color:#1F2937; background:#F9FAFB; transition:all 0.15s; }
+.field-input:focus { background:white; }
+</style>
+
+<script>
+const API = '';
+let token = sessionStorage.getItem('qir_token');
+let currentClaimId = null;
+let selectedFile = null;
+
+if (!token) { window.location.href = '/login'; }
+
+(function boot() {
+  const user = JSON.parse(sessionStorage.getItem('qir_user') || '{}');
+  document.getElementById('nav-user').textContent = user.full_name || '—';
+  document.getElementById('nav-role').textContent = user.role || '—';
+  loadClaims();
+  loadSignatoryDropdowns();
+  setTimeout(loadNotifications, 800);
+  setInterval(loadNotifications, 60000);
+})();
+
+function logout() { sessionStorage.clear(); window.location.href = '/login'; }
+
+async function api(path, opts={}) {
+  const headers = { 'Authorization': `Bearer ${token}`, ...opts.headers };
+  const res = await fetch(API + path, { ...opts, headers });
+  if (res.status === 401) { logout(); return null; }
+  return res;
+}
+
+function showView(name) {
+  ['list','create','register'].forEach(v => {
+    document.getElementById('view-'+v).classList.toggle('hidden', v !== name);
+    document.getElementById('view-'+v).classList.toggle('flex', v === name);
+  });
+  ['list','create'].forEach(v => {
+    const btn = document.getElementById('tab-'+v);
+    if (btn) { btn.classList.toggle('active', v === name); btn.classList.toggle('text-white/60', v !== name); }
+  });
+}
+
+async function loadSignatoryDropdowns() {
+  const res = await api('/api/auth/users');
+  if (!res?.ok) return;
+  const users = await res.json();
+  const selR = document.getElementById('select-reviewed');
+  const selA = document.getElementById('select-approved');
+  users.filter(u => ['SUPERVISOR','GERENTE'].includes(u.role)).forEach(u => {
+    selR.innerHTML += `<option value="${u.id}">${u.full_name} — ${u.job_title || u.role}</option>`;
+  });
+  users.filter(u => ['GERENTE'].includes(u.role)).forEach(u => {
+    selA.innerHTML += `<option value="${u.id}">${u.full_name} — ${u.job_title || u.role}</option>`;
+  });
+}
+
+async function loadClaims(statusFilter='', search='') {
+  let url = '/api/claims?';
+  if (statusFilter) url += `status=${statusFilter}&`;
+  if (search) url += `search=${encodeURIComponent(search)}&`;
+  const res = await api(url);
+  if (!res?.ok) return;
+  const claims = await res.json();
+  document.getElementById('stat-total').textContent  = claims.length;
+  document.getElementById('stat-open').textContent   = claims.filter(c=>c.status==='ABIERTO').length;
+  document.getElementById('stat-wip').textContent    = claims.filter(c=>c.status==='EN_PROCESO').length;
+  document.getElementById('stat-closed').textContent = claims.filter(c=>c.status==='CERRADO').length;
+  const tbody = document.getElementById('claims-body');
+  if (!claims.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="text-center text-gray-400 py-16 text-sm"><div class="flex flex-col items-center gap-2"><svg class="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>No hay reclamos registrados</div></td></tr>`;
+    return;
+  }
+  const userRole = JSON.parse(sessionStorage.getItem('qir_user') || '{}').role || '';
+  const canDelete = ['ADMIN','GERENTE','SUPERVISOR'].includes(userRole);
+  tbody.innerHTML = claims.map(c => {
+    const step = c.current_8d_step || 'D0';
+    const stepColor = step === 'D8' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700';
+    const officialBadge = c.is_official
+      ? '<span class="bg-red-50 border border-red-200 text-red-700 text-[10px] font-700 px-1.5 py-0.5 rounded-full whitespace-nowrap">OFICIAL</span>'
+      : '<span class="bg-gray-100 border border-gray-200 text-gray-500 text-[10px] font-700 px-1.5 py-0.5 rounded-full whitespace-nowrap">NO OFICIAL</span>';
+    const deleteBtn = canDelete ? `<button onclick="deleteClaim(${c.id},'${c.control_number}')" class="text-xs text-red-500 hover:text-white border border-red-300 hover:bg-red-500 px-2.5 py-1 rounded-lg transition-colors font-600">Eliminar</button>` : '';
+    return `<tr class="hover:bg-gray-50 transition-colors cursor-pointer border-b border-gray-50" onclick="openDetail(${c.id})">
+      <td class="px-5 py-3.5"><div class="flex flex-col gap-1"><span class="font-700 text-[#1A2C5B] text-sm">${c.control_number}</span>${officialBadge}</div></td>
+      <td class="px-5 py-3.5 text-gray-700 hidden sm:table-cell text-sm max-w-[200px] truncate">${c.defect_title}</td>
+      <td class="px-5 py-3.5 hidden md:table-cell text-xs" id="sla-${c.id}">—</td>
+      <td class="px-5 py-3.5"><div class="flex flex-col gap-1">
+        <span class="badge-${c.status} text-xs font-700 px-2 py-0.5 rounded-full whitespace-nowrap w-fit">${c.status.replace('_',' ')}</span>
+        <span class="${stepColor} text-[10px] font-700 px-2 py-0.5 rounded-full w-fit">${step}</span>
+      </div></td>
+      <td class="px-5 py-3.5 text-right"><div class="flex justify-end gap-1" onclick="event.stopPropagation()">
+        <button onclick="openDetail(${c.id})" class="text-xs text-[#1A2C5B] hover:text-white border border-[#1A2C5B] hover:bg-[#1A2C5B] px-2.5 py-1 rounded-lg transition-colors font-600">Ver 8D</button>
+        <button onclick="downloadPDFById(${c.id})" class="text-xs text-[#C8102E] hover:text-white border border-[#C8102E] hover:bg-[#C8102E] px-2.5 py-1 rounded-lg transition-colors font-600">PDF</button>
+        ${deleteBtn}
+      </div></td>
+    </tr>`;
+  }).join('');
+  claims.forEach(c => loadSLABadge(c.id));
+}
+
+async function loadSLABadge(id) {
+  const res = await api(`/api/8d/${id}/status`);
+  if (!res?.ok) return;
+  const sla = await res.json();
+  const el = document.getElementById(`sla-${id}`);
+  if (!el) return;
+  const contenciónSteps = ['D0','D1','D2','D3'];
+  const using3D = contenciónSteps.includes(sla.current_8d_step);
+  const d = using3D ? sla.days_to_3d : sla.days_to_8d;
+  const s = using3D ? sla.sla_3d_status : sla.sla_8d_status;
+  const slaLabel = using3D ? '3D' : '8D';
+  const color = s === 'OK' ? 'text-green-600' : s === 'WARNING' ? 'text-amber-600 font-700' : 'text-red-600 font-700';
+  el.innerHTML = `<span class="${color}">${d === null ? '—' : d < 0 ? `${slaLabel} Vencido ${Math.abs(d)}d` : `${slaLabel}: ${d}d`}</span>`;
+}
+
+function filterStatus(status) {
+  document.querySelectorAll('.filter-btn').forEach(b => { b.classList.remove('bg-[#1A2C5B]','text-white'); b.classList.add('bg-white','border','border-gray-200','text-gray-600'); });
+  const btn = document.getElementById(status ? `f-${status}` : 'f-all');
+  if (btn) { btn.classList.add('bg-[#1A2C5B]','text-white'); btn.classList.remove('bg-white','border','border-gray-200','text-gray-600'); }
+  loadClaims(status);
+}
+document.getElementById('search-input').addEventListener('input', function() { loadClaims('', this.value); });
+
+document.getElementById('qir-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('qir-submit-btn');
+  const label = document.getElementById('qir-btn-label');
+  const spinner = document.getElementById('qir-spinner');
+  btn.disabled=true; label.textContent='Guardando…'; spinner.classList.remove('hidden');
+  const fd = new FormData(e.target);
+  const body = {};
+  for (const [k,v] of fd.entries()) {
+    if (v !== '') {
+      if (k === 'is_official') body[k] = v === 'true';
+      else if (['reviewed_by_id','approved_by_id'].includes(k)) body[k] = parseInt(v);
+      else if (k.endsWith('_date') && v) body[k] = new Date(v).toISOString();
+      else body[k] = v;
+    }
+  }
+  if (!('is_official' in body)) body.is_official = false;
+  body.improvement_actions = [];
+  try {
+    const res = await api('/api/claims', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    const data = await res.json();
+    if (!res.ok) { showToast(Array.isArray(data.detail)?data.detail.map(d=>d.msg).join('; '):(data.detail||'Error'), 'error'); }
+    else { showToast(`✓ QIR ${data.control_number} creado. SLA: 3D = 24h · 8D = 15 días.`); e.target.reset(); await loadClaims(); showView('list'); }
+  } catch { showToast('Error de red.', 'error'); }
+  finally { btn.disabled=false; label.textContent='Crear Reporte QIR'; spinner.classList.add('hidden'); }
+});
+
+// ── 8D WIZARD ──
+const STEPS = ['D0','D1','D2','D3','D4','D5','D6','D7','D8'];
+const STEP_LABELS = { D0:'Preparación', D1:'Equipo', D2:'Descripción', D3:'Contención', D4:'Causa Raíz', D5:'Correctivas', D6:'Implementación', D7:'Prevención', D8:'Cierre' };
+
+async function openDetail(claimId) {
+  currentClaimId = claimId;
+  const [resC, res8D] = await Promise.all([api(`/api/claims/${claimId}`), api(`/api/8d/${claimId}/status`)]);
+  if (!resC?.ok) return;
+  const c   = await resC.json();
+  const sla = res8D?.ok ? await res8D.json() : null;
+
+  document.getElementById('modal-title').textContent    = c.control_number;
+  document.getElementById('modal-subtitle').textContent = c.defect_title;
+
+  const currentStep = sla?.current_8d_step || 'D0';
+  const currentIdx  = STEPS.indexOf(currentStep);
+
+  // SLA Banner — muestra 3D en D0-D3, 8D en D4+
+  let slaBanner = '';
+  if (sla) {
+    const contenciónSteps = ['D0','D1','D2','D3'];
+    const using3D = contenciónSteps.includes(currentStep);
+    const d = using3D ? sla.days_to_3d : sla.days_to_8d;
+    const s = using3D ? sla.sla_3d_status : sla.sla_8d_status;
+    const slaLabel = using3D ? '3D' : '8D';
+    const bannerColor = s==='OK' ? 'bg-green-50 border-green-200 text-green-800'
+                      : s==='WARNING' ? 'bg-amber-50 border-amber-200 text-amber-800'
+                      : 'bg-red-50 border-red-200 text-red-800';
+    const bannerLabel = d===null ? `Sin fecha SLA ${slaLabel}`
+                      : d<0  ? `⚠️ SLA ${slaLabel} VENCIDO hace ${Math.abs(d)} día(s)`
+                      : d===0 ? `🔴 SLA ${slaLabel} vence HOY`
+                      : `${d < 4 ? '🟡' : '🟢'} SLA ${slaLabel}: Vence en ${d} día(s)`;
+    slaBanner = `<div class="flex items-center gap-2 ${bannerColor} border rounded-xl px-4 py-2 text-sm">
+      <span class="font-700">${bannerLabel}</span>
+      <span class="ml-auto text-xs opacity-70">Extensiones: ${sla.extension_count}/2</span>
+    </div>`;
+  }
+
+  const pills = STEPS.map((s, i) => {
+    const cls = i < currentIdx ? 'done' : i === currentIdx ? 'active' : 'locked';
+    const icon = i < currentIdx ? '✓ ' : '';
+    const disabled = i > currentIdx ? 'disabled' : '';
+    return `<button ${disabled} onclick="showStep('${s}')" class="step-pill ${cls} text-[10px] sm:text-xs font-700 px-2 py-1 rounded-lg flex-shrink-0">${icon}${s}: ${STEP_LABELS[s]}</button>`;
+  }).join('');
+  const pillsHtml = `<div class="flex gap-1.5 overflow-x-auto pb-1">${pills}</div>`;
+  const stepsHtml = STEPS.map(s => `<div class="step-content" id="step-${s}">${buildStepContent(s, c, currentIdx)}</div>`).join('');
+  const sigRow = `<div class="grid grid-cols-3 gap-3 text-center text-xs bg-gray-50 rounded-xl p-4 mt-2">
+    <div><div class="font-700 text-gray-700">${c.prepared_by?.full_name||'—'}</div><div class="text-gray-400">${c.prepared_by?.job_title||'Prepared by'}</div></div>
+    <div><div class="font-700 text-gray-700">${c.reviewed_by?.full_name||'—'}</div><div class="text-gray-400">${c.reviewed_by?.job_title||'Reviewed by'}</div></div>
+    <div><div class="font-700 text-gray-700">${c.approved_by?.full_name||'—'}</div><div class="text-gray-400">${c.approved_by?.job_title||'Approved by'}</div></div>
+  </div>`;
+
+  document.getElementById('modal-body').innerHTML = slaBanner + pillsHtml + stepsHtml + sigRow;
+
+  const extBtn = document.getElementById('btn-extension');
+  if (sla && sla.extension_count < 2 && c.status !== 'CERRADO') {
+    extBtn.classList.remove('hidden');
+    extBtn.textContent = `📅 Solicitar Extensión (${2 - sla.extension_count} restante${2 - sla.extension_count !== 1 ? 's' : ''})`;
+  } else {
+    extBtn.classList.add('hidden');
+  }
+
+  showStep(currentStep);
+  document.getElementById('modal-overlay').classList.remove('hidden');
+  document.getElementById('modal-overlay').classList.add('flex');
+}
+
+function buildStepContent(step, c, currentIdx) {
+  const stepIdx = STEPS.indexOf(step);
+  const isCurrentStep = stepIdx === currentIdx;
+  const advBtn = (fromStep) => {
+    if (!isCurrentStep || step !== fromStep) return '';
+    const nextStep = STEPS[stepIdx + 1];
+    if (!nextStep) return '';
+    return `<button onclick="advanceStep('${fromStep}')" class="w-full mt-3 bg-[#1A2C5B] hover:bg-[#132047] text-white font-700 rounded-xl py-2.5 text-sm transition-all flex items-center justify-center gap-2">Completar ${fromStep} → Avanzar a ${nextStep} <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></button>`;
+  };
+  const lockedMsg = stepIdx > currentIdx ? `<div class="bg-gray-50 border border-gray-200 rounded-xl p-4 text-center text-sm text-gray-400">🔒 Completa los pasos anteriores para desbloquear ${step}.</div>` : '';
+  const contents = {
+    D0: `<div class="space-y-3"><div class="text-xs font-700 text-[#1A2C5B] uppercase tracking-wide mb-2">D0 — Datos de Identificación</div>
+      <div class="mb-2">${c.is_official
+        ? '<span class="inline-flex items-center gap-1 bg-red-50 border border-red-200 text-red-700 text-xs font-700 px-2.5 py-1 rounded-full"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>QUEJA OFICIAL</span>'
+        : '<span class="inline-flex items-center gap-1 bg-gray-100 border border-gray-200 text-gray-600 text-xs font-700 px-2.5 py-1 rounded-full"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>QUEJA NO OFICIAL</span>'}</div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-gray-50 rounded-xl p-3 text-xs">
+        ${field('No. Control', c.control_number)}${field('No. Parte Cliente', c.toyota_part_number)}
+        ${field('No. Parte Yazaki', c.yazaki_part_number)}${field('AOI', c.aoi_result, c.aoi_result==='OK'?'text-green-600 font-700':'text-red-600 font-700')}
+        ${field('EOL', c.eol_result, c.eol_result==='OK'?'text-green-600 font-700':'text-red-600 font-700')}${field('Planta', c.customer_plant)}
+      </div>
+      ${isCurrentStep ? `<div class="space-y-3">
+        <div><label class="field-label">Líder del Equipo *</label><input id="d1_leader" type="text" placeholder="Nombre del líder 8D" class="field-input input-field"/></div>
+        <div><label class="field-label">Miembros del Equipo *</label><textarea id="d1_members" rows="3" placeholder="Lista los miembros y sus roles..." class="field-input input-field resize-none"></textarea></div>
+      </div>` : ''}${advBtn('D0')}</div>`,
+    D1: `<div class="space-y-3"><div class="text-xs font-700 text-[#1A2C5B] uppercase tracking-wide mb-2">D1 — Equipo de Trabajo</div>
+      ${c.d1_team_leader ? `<div class="bg-gray-50 rounded-xl p-3"><div class="font-700 text-sm text-gray-800">${c.d1_team_leader}</div><div class="text-xs text-gray-500 mt-1">Líder del equipo</div>${c.d1_team_members?`<div class="mt-2 text-xs text-gray-600 whitespace-pre-wrap">${c.d1_team_members}</div>`:''}</div>` : `<div class="text-xs text-gray-400 italic">Sin información de equipo aún.</div>`}
+      ${lockedMsg}${advBtn('D1')}</div>`,
+    D2: `<div class="space-y-3"><div class="text-xs font-700 text-[#1A2C5B] uppercase tracking-wide mb-2">D2 — Descripción del Problema</div>
+      <div class="bg-gray-50 rounded-xl p-3 text-sm leading-relaxed">${c.defect_description||'—'}</div>
+      ${c.customer_complaint?`<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">${c.customer_complaint}</div>`:''}
+      ${lockedMsg}${isCurrentStep?`<div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-700">✓ La descripción fue capturada al crear el reclamo. Avanza cuando esté validada.</div>`:''}
+      ${advBtn('D2')}</div>`,
+    D3: `<div class="space-y-3"><div class="text-xs font-700 text-[#1A2C5B] uppercase tracking-wide mb-2">D3 — Acciones de Contención</div>
+      ${c.d3_containment_actions?`<div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-sm">${c.d3_containment_actions}</div>`:''}
+      ${lockedMsg}${isCurrentStep?`<div class="space-y-3">
+        <div><label class="field-label">Acciones de Contención *</label><textarea id="d3_actions" rows="4" placeholder="Describe las acciones inmediatas para contener el defecto..." class="field-input input-field resize-none"></textarea></div>
+        <div><label class="field-label">Fecha de Implementación</label><input id="d3_date" type="datetime-local" class="field-input input-field"/></div>
+      </div>`:''}${advBtn('D3')}</div>`,
+    D4: `<div class="space-y-3"><div class="text-xs font-700 text-[#C8102E] uppercase tracking-wide mb-2">D4 — Análisis de Causa Raíz</div>
+      ${c.root_cause?`<div><div class="text-xs text-gray-400 mb-1">Causa Raíz</div><div class="bg-red-50 border border-red-200 rounded-xl p-3 text-sm">${c.root_cause}</div></div>`:''}
+      ${c.d4_five_why?`<div><div class="text-xs text-gray-400 mb-1">5 Porqués</div><div class="bg-gray-50 rounded-xl p-3 text-xs whitespace-pre-wrap">${c.d4_five_why}</div></div>`:''}
+      ${lockedMsg}${isCurrentStep?`<div class="space-y-3">
+        <div><label class="field-label">Causa Raíz *</label><textarea id="d4_root" rows="3" placeholder="¿Cuál es la causa raíz del defecto?" class="field-input input-field resize-none"></textarea></div>
+        <div><label class="field-label">5 Porqués</label><textarea id="d4_whys" rows="5" placeholder="¿Por qué? (1)&#10;¿Por qué? (2)&#10;¿Por qué? (3)&#10;¿Por qué? (4)&#10;¿Por qué? (5)" class="field-input input-field resize-none"></textarea></div>
+        <div><label class="field-label">Ishikawa</label><textarea id="d4_ishikawa" rows="3" placeholder="Mano de obra, Máquina, Método, Material..." class="field-input input-field resize-none"></textarea></div>
+      </div>`:''}${advBtn('D4')}</div>`,
+    D5: `<div class="space-y-3"><div class="text-xs font-700 text-[#1A2C5B] uppercase tracking-wide mb-2">D5 — Acciones Correctivas Permanentes</div>
+      ${c.corrective_actions?`<div class="bg-green-50 border border-green-200 rounded-xl p-3 text-sm">${c.corrective_actions}</div>`:''}
+      ${lockedMsg}${isCurrentStep?`<div><label class="field-label">Acciones Correctivas *</label><textarea id="d5_corrective" rows="4" placeholder="Acciones permanentes para eliminar la causa raíz..." class="field-input input-field resize-none"></textarea></div>`:''}
+      ${advBtn('D5')}</div>`,
+    D6: `<div class="space-y-3"><div class="text-xs font-700 text-[#1A2C5B] uppercase tracking-wide mb-2">D6 — Implementación y Validación</div>
+      ${c.d6_implementation?`<div class="bg-gray-50 rounded-xl p-3 text-sm">${c.d6_implementation}</div>`:''}
+      ${c.d6_validation_results?`<div class="bg-green-50 border border-green-200 rounded-xl p-3 text-sm">${c.d6_validation_results}</div>`:''}
+      ${lockedMsg}${isCurrentStep?`<div class="space-y-3">
+        <div><label class="field-label">Plan de Implementación *</label><textarea id="d6_impl" rows="3" placeholder="¿Cómo se implementaron las acciones correctivas?" class="field-input input-field resize-none"></textarea></div>
+        <div><label class="field-label">Resultados de Validación *</label><textarea id="d6_valid" rows="3" placeholder="Evidencia de que la acción correctiva es efectiva..." class="field-input input-field resize-none"></textarea></div>
+      </div>`:''}${advBtn('D6')}</div>`,
+    D7: `<div class="space-y-3"><div class="text-xs font-700 text-[#1A2C5B] uppercase tracking-wide mb-2">D7 — Prevención de Recurrencia</div>
+      ${c.preventive_actions?`<div class="bg-gray-50 rounded-xl p-3 text-sm">${c.preventive_actions}</div>`:''}
+      ${lockedMsg}${isCurrentStep?`<div class="space-y-3">
+        <div><label class="field-label">Acciones Preventivas *</label><textarea id="d7_prev" rows="3" placeholder="¿Qué cambios sistémicos se implementan?" class="field-input input-field resize-none"></textarea></div>
+        <div><label class="field-label">Acciones Sistémicas</label><textarea id="d7_sys" rows="3" placeholder="FMEA, control plan, instrucciones de trabajo..." class="field-input input-field resize-none"></textarea></div>
+      </div>`:''}${advBtn('D7')}</div>`,
+    D8: `<div class="space-y-3"><div class="text-xs font-700 text-green-700 uppercase tracking-wide mb-2">D8 — Cierre y Reconocimiento</div>
+      ${c.d8_lessons_learned?`<div class="bg-green-50 border border-green-200 rounded-2xl p-4"><div class="text-xs font-700 text-green-700 mb-2">✓ CLAIM CERRADO</div><div class="text-sm text-gray-700">${c.d8_lessons_learned}</div></div>`:''}
+      ${lockedMsg}${isCurrentStep?`<div class="space-y-3">
+        <div><label class="field-label">Lecciones Aprendidas *</label><textarea id="d8_lessons" rows="4" placeholder="¿Qué aprendió el equipo?" class="field-input input-field resize-none"></textarea></div>
+        <div><label class="field-label">Reconocimiento del Equipo</label><textarea id="d8_recognition" rows="2" placeholder="Agradecimiento al equipo..." class="field-input input-field resize-none"></textarea></div>
+        <button onclick="advanceStep('D7')" class="w-full bg-green-600 hover:bg-green-700 text-white font-700 rounded-xl py-3 text-sm transition-all">✓ Cerrar Reporte 8D</button>
+      </div>`:''}
+    </div>`,
+  };
+  return contents[step] || '';
+}
+
+function showStep(step) {
+  document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById(`step-${step}`);
+  if (el) el.classList.add('active');
+}
+
+async function advanceStep(fromStep) {
+  const payload = {};
+  const get = id => document.getElementById(id)?.value || '';
+  const collectors = {
+    D0: () => {},
+    D1: () => { payload.d1_team_leader = get('d1_leader'); payload.d1_team_members = get('d1_members'); },
+    D2: () => {},
+    D3: () => { payload.d3_containment_actions = get('d3_actions'); const d = get('d3_date'); if(d) payload.d3_containment_date = new Date(d).toISOString(); },
+    D4: () => { payload.root_cause = get('d4_root'); payload.d4_five_why = get('d4_whys'); payload.d4_ishikawa = get('d4_ishikawa'); },
+    D5: () => { payload.corrective_actions = get('d5_corrective'); },
+    D6: () => { payload.d6_implementation = get('d6_impl'); payload.d6_validation_results = get('d6_valid'); },
+    D7: () => { payload.preventive_actions = get('d7_prev'); payload.d7_systemic_actions = get('d7_sys'); },
+    D8: () => { payload.d8_lessons_learned = get('d8_lessons'); payload.d8_team_recognition = get('d8_recognition'); },
+  };
+  if (collectors[fromStep]) collectors[fromStep]();
+  const res  = await api(`/api/8d/${currentClaimId}/advance`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  const data = await res.json();
+  if (!res?.ok) { showToast(data.detail || 'Error al avanzar el paso.', 'error'); return; }
+  showToast(`✓ ${data.message}`);
+  await loadClaims();
+  openDetail(currentClaimId);
+}
+
+function field(label, value, extra='') {
+  return `<div><div class="text-xs text-gray-400 uppercase tracking-wide mb-0.5">${label}</div><div class="font-600 text-gray-800 ${extra}">${value||'—'}</div></div>`;
+}
+function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); document.getElementById('modal-overlay').classList.remove('flex'); }
+document.getElementById('modal-overlay').addEventListener('click', function(e) { if(e.target===this) closeModal(); });
+
+async function downloadPDF() { downloadPDFById(currentClaimId); }
+async function downloadPDFById(id) {
+  showToast('Generando PDF…','info');
+  const res = await api(`/api/pdf/${id}/download`);
+  if (!res?.ok) { showToast('Error al generar PDF.','error'); return; }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const match = (res.headers.get('content-disposition')||'').match(/filename="(.+)"/);
+  a.download = match ? match[1] : `QIR_${id}.pdf`;
+  a.href = url; a.click(); URL.revokeObjectURL(url);
+  showToast('PDF descargado exitosamente.');
+}
+
+function openUploadModal()  { document.getElementById('upload-overlay').classList.remove('hidden'); document.getElementById('upload-overlay').classList.add('flex'); }
+function closeUploadModal() { document.getElementById('upload-overlay').classList.add('hidden'); document.getElementById('upload-overlay').classList.remove('flex'); clearFile(); }
+function previewFile(e) {
+  const file = e.target.files[0]; if (!file) return;
+  selectedFile = file;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.getElementById('preview-img').src = ev.target.result;
+    document.getElementById('preview-name').textContent = file.name;
+    document.getElementById('preview-size').textContent = (file.size/1024/1024).toFixed(2)+' MB';
+    document.getElementById('file-preview').classList.remove('hidden');
+    document.getElementById('drop-zone').classList.add('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+function handleDrop(e) { e.preventDefault(); document.getElementById('drop-zone').classList.remove('drag-over'); const f=e.dataTransfer.files[0]; if(f){selectedFile=f;previewFile({target:{files:[f]}});} }
+function clearFile() { selectedFile=null; document.getElementById('file-input').value=''; document.getElementById('file-preview').classList.add('hidden'); document.getElementById('drop-zone').classList.remove('hidden'); }
+async function uploadImage() {
+  if (!selectedFile) { showToast('Selecciona una imagen.','error'); return; }
+  const btn=document.getElementById('upload-btn-label'); const sp=document.getElementById('upload-spinner');
+  btn.textContent='Subiendo…'; sp.classList.remove('hidden');
+  const fd=new FormData(); fd.append('file',selectedFile); fd.append('image_type',document.getElementById('upload-type').value); fd.append('caption',document.getElementById('upload-caption').value); fd.append('sort_order','0');
+  try {
+    const res=await api(`/api/claims/${currentClaimId}/images`,{method:'POST',body:fd});
+    if(!res?.ok){const d=await res.json();showToast(d.detail||'Error','error');}
+    else{showToast('Imagen subida exitosamente.');closeUploadModal();openDetail(currentClaimId);}
+  } catch{showToast('Error de red.','error');}
+  finally{btn.textContent='Subir Imagen';sp.classList.add('hidden');}
+}
+
+function openExtensionModal()  { document.getElementById('ext-overlay').classList.remove('hidden'); document.getElementById('ext-overlay').classList.add('flex'); }
+function closeExtensionModal() { document.getElementById('ext-overlay').classList.add('hidden'); document.getElementById('ext-overlay').classList.remove('flex'); }
+async function submitExtension() {
+  const date   = document.getElementById('ext-date').value;
+  const reason = document.getElementById('ext-reason').value.trim();
+  if (!date || !reason) { showToast('Completa fecha y justificación.','error'); return; }
+  const res  = await api(`/api/8d/${currentClaimId}/extension`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ proposed_date: new Date(date).toISOString(), reason }) });
+  const data = await res.json();
+  if (!res?.ok) { showToast(data.detail||'Error al solicitar extensión.','error'); return; }
+  showToast('✓ Extensión registrada exitosamente.');
+  closeExtensionModal();
+  openDetail(currentClaimId);
+}
+
+function toggleNotifPanel() {
+  const p = document.getElementById('notif-panel');
+  p.classList.toggle('hidden');
+  if (!p.classList.contains('hidden')) loadNotifications();
+}
+async function loadNotifications() {
+  const res = await api('/api/8d/notifications/me?unread_only=true');
+  if (!res?.ok) return;
+  const notifs = await res.json();
+  const badge = document.getElementById('notif-badge');
+  const list  = document.getElementById('notif-list');
+  if (badge) { badge.textContent = notifs.length > 0 ? notifs.length : ''; badge.classList.toggle('hidden', notifs.length === 0); }
+  if (list) {
+    list.innerHTML = notifs.length === 0
+      ? '<div class="text-xs text-gray-400 text-center py-4">Sin notificaciones nuevas</div>'
+      : notifs.map(n => `<div class="flex gap-2 p-2 hover:bg-gray-50 rounded-lg cursor-pointer" onclick="markRead(${n.id})">
+          <div class="flex-1 text-xs text-gray-700 leading-relaxed">${n.message}</div>
+          <div class="text-[10px] text-gray-400 whitespace-nowrap flex-shrink-0">${new Date(n.created_at).toLocaleDateString('es-MX')}</div>
+        </div>`).join('');
+  }
+}
+async function markRead(id) { await api(`/api/8d/notifications/${id}/read`, {method:'PATCH'}); loadNotifications(); }
+async function markAllRead() { await api('/api/8d/notifications/read-all', {method:'PATCH'}); loadNotifications(); }
+
+async function registerUser() {
+  const body = { email:document.getElementById('r-email').value.trim(), full_name:document.getElementById('r-name').value.trim(), job_title:document.getElementById('r-title').value.trim()||null, plant:document.getElementById('r-plant').value.trim()||null, role:document.getElementById('r-role').value, password:document.getElementById('r-pass').value };
+  document.getElementById('reg-err').classList.add('hidden'); document.getElementById('reg-ok').classList.add('hidden');
+  const res = await api('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data = await res.json();
+  if (!res?.ok) {
+    const msg = Array.isArray(data.detail)?data.detail.map(d=>d.msg).join('; '):(data.detail||'Error');
+    document.getElementById('reg-err').textContent=msg; document.getElementById('reg-err').classList.remove('hidden');
+  } else {
+    document.getElementById('reg-ok').textContent=`✓ Usuario ${data.full_name} registrado.`;
+    document.getElementById('reg-ok').classList.remove('hidden');
+    ['r-email','r-name','r-title','r-plant','r-pass'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('select-reviewed').innerHTML='<option value="">— Seleccionar —</option>';
+    document.getElementById('select-approved').innerHTML='<option value="">— Seleccionar —</option>';
+    loadSignatoryDropdowns();
+  }
+}
+
+async function deleteClaim(id, controlNumber) {
+  if (!confirm(`¿Estás seguro de eliminar el reclamo ${controlNumber}?\n\nEsta acción no se puede deshacer.`)) return;
+  try {
+    const res = await api(`/api/claims/${id}`, { method: 'DELETE' });
+    if (res?.status === 204) { showToast(`✓ Reclamo ${controlNumber} eliminado.`); await loadClaims(); }
+    else { const data = await res.json().catch(() => ({})); showToast(data.detail || 'Error al eliminar.', 'error'); }
+  } catch { showToast('Error de red.', 'error'); }
+}
+
+let toastTimer=null;
+function showToast(msg,type='success'){
+  const toast=document.getElementById('toast'); const inner=document.getElementById('toast-inner');
+  document.getElementById('toast-icon').textContent=type==='error'?'✕':type==='info'?'ℹ':'✓';
+  document.getElementById('toast-msg').textContent=msg;
+  inner.className=`text-white text-sm px-5 py-3 rounded-xl shadow-lg flex items-center gap-2 max-w-xs ${type==='error'?'bg-red-600':type==='info'?'bg-[#1A2C5B]':'bg-gray-900'}`;
+  toast.classList.remove('hide');
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toast.classList.add('hide'),3500);
+}
+</script>
+</body>
+</html>

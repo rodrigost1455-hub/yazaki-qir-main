@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Yazaki 8D/QIR - D2: Problem Description</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "outline-variant": "#e6bdb8",
+                        "surface-container-high": "#dee8ff",
+                        "on-secondary": "#ffffff",
+                        "on-primary-fixed-variant": "#93000d",
+                        "tertiary-fixed": "#d0e4ff",
+                        "secondary-fixed": "#d5e3fc",
+                        "inverse-on-surface": "#ecf1ff",
+                        "tertiary-fixed-dim": "#9acbff",
+                        "on-error-container": "#93000a",
+                        "primary-fixed-dim": "#ffb4ab",
+                        "outline": "#926f6b",
+                        "on-tertiary-fixed-variant": "#004a79",
+                        "on-secondary-container": "#57657a",
+                        "primary-container": "#d71920",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed-variant": "#3a485b",
+                        "surface-bright": "#f9f9ff",
+                        "error": "#ba1a1a",
+                        "surface-dim": "#cfdaf2",
+                        "on-error": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "tertiary-container": "#0071b6",
+                        "surface": "#f9f9ff",
+                        "on-tertiary-container": "#e7f0ff",
+                        "surface-container-lowest": "#ffffff",
+                        "primary-fixed": "#ffdad6",
+                        "primary": "#ae0011",
+                        "on-primary-fixed": "#410002",
+                        "secondary-container": "#d5e3fc",
+                        "on-surface": "#111c2d",
+                        "surface-tint": "#c00014",
+                        "tertiary": "#00588f",
+                        "secondary": "#515f74",
+                        "inverse-surface": "#263143",
+                        "surface-container-highest": "#d8e3fb",
+                        "surface-container": "#e7eeff",
+                        "on-tertiary-fixed": "#001d34",
+                        "on-primary-container": "#ffece9",
+                        "on-background": "#111c2d",
+                        "background": "#f9f9ff",
+                        "secondary-fixed-dim": "#b9c7df",
+                        "on-surface-variant": "#5d3f3c",
+                        "surface-container-low": "#f0f3ff",
+                        "on-secondary-fixed": "#0d1c2e",
+                        "on-primary": "#ffffff",
+                        "surface-variant": "#d8e3fb",
+                        "inverse-primary": "#ffb4ab"
+                    },
+                    fontFamily: {
+                        "headline": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface flex min-h-screen overflow-hidden">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full flex flex-col py-6 overflow-y-auto bg-slate-100 dark:bg-slate-950 w-64 z-50">
+<div class="px-6 mb-10">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-primary flex items-center justify-center rounded-md">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">factory</span>
+</div>
+<div>
+<h1 class="font-black text-red-700 uppercase tracking-tighter text-lg leading-none">Yazaki</h1>
+<p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Quality Management</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<div class="px-4 py-2 text-slate-400 text-[10px] font-bold uppercase tracking-widest">8D Process Steps</div>
+<a class="flex items-center gap-3 px-6 py-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="play_circle">play_circle</span>
+<span class="text-xs font-bold uppercase Inter">D0: Preparation</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="groups">groups</span>
+<span class="text-xs font-bold uppercase Inter">D1: Team</span>
+</a>
+<!-- Active Step D2 -->
+<a class="flex items-center gap-3 px-6 py-3 bg-white dark:bg-slate-900 text-red-700 dark:text-red-500 border-l-4 border-red-700 dark:border-red-600 transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="error_outline" style="font-variation-settings: 'FILL' 1;">error_outline</span>
+<span class="text-xs font-bold uppercase Inter">D2: Problem</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="security">security</span>
+<span class="text-xs font-bold uppercase Inter">D3: Containment</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="psychology">psychology</span>
+<span class="text-xs font-bold uppercase Inter">D4: Root Cause</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="build">build</span>
+<span class="text-xs font-bold uppercase Inter">D5: Correction</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="task_alt">task_alt</span>
+<span class="text-xs font-bold uppercase Inter">D6: Validation</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="verified_user">verified_user</span>
+<span class="text-xs font-bold uppercase Inter">D7: Prevention</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="emoji_events">emoji_events</span>
+<span class="text-xs font-bold uppercase Inter">D8: Closure</span>
+</a>
+</nav>
+<div class="mt-auto px-6 space-y-4">
+<div class="p-4 bg-error-container rounded-lg border-l-4 border-error">
+<p class="text-[10px] font-bold uppercase text-error tracking-wider mb-1">Step SLA Status</p>
+<div class="flex items-center justify-between">
+<span class="text-on-error-container font-extrabold text-lg">4 Days Left</span>
+<span class="material-symbols-outlined text-error" data-icon="timer">timer</span>
+</div>
+</div>
+<div class="space-y-1">
+<a class="flex items-center gap-3 text-slate-500 text-xs font-bold uppercase py-2 hover:text-red-700" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="contact_support">contact_support</span>
+                    Support
+                </a>
+<a class="flex items-center gap-3 text-slate-500 text-xs font-bold uppercase py-2 hover:text-red-700" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="description">description</span>
+                    Documents
+                </a>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="ml-64 flex-1 flex flex-col h-screen relative bg-surface">
+<!-- TopAppBar -->
+<header class="flex justify-between items-center w-full px-8 h-16 sticky top-0 z-40 bg-white dark:bg-slate-900">
+<div class="flex items-center gap-6 flex-1">
+<div class="relative w-full max-w-md">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400 text-sm" data-icon="search">search</span>
+<input class="w-full bg-slate-100 dark:bg-slate-800 border-none rounded-md py-2 pl-10 pr-4 text-sm focus:ring-2 focus:ring-primary-container" placeholder="Search QIR Number, Part, or Batch..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors rounded-full">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-2 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors rounded-full">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="h-8 w-px bg-slate-200 mx-2"></div>
+<div class="flex items-center gap-3">
+<div class="text-right">
+<p class="text-xs font-bold text-on-surface">M. TANAKA</p>
+<p class="text-[10px] text-slate-500 font-bold uppercase">QA Lead</p>
+</div>
+<img alt="User Profile" class="w-10 h-10 rounded-full border-2 border-slate-100" data-alt="professional portrait of a manufacturing quality assurance manager wearing business casual attire in a bright office" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDJ6axCFGiGoXTxr18ObsQ8tE7-SuDVqzvLbYBvfLqL3iuXMrou85TEDlxek98va15pqzSbgSFTebJnZk-1ZoswqKuaiE-Vl-letqVdw8j7aEwVS4FiEP9ZozHNDvdoq0IdT0lxQ96sYdUbRGgi_8QsbB_c4j30Cs9kpf4pU1bMUe1DagJc0PcEi0i5atYZIco1emfDl2hnKiqcMzSr06YBzRBR5T-zHvtV5Ni5pgtg1IbRM2Wyk4XQqun5ZpSHXfBstdNG7_MdlQ"/>
+</div>
+</div>
+</header>
+<!-- Scrollable Canvas -->
+<div class="flex-1 overflow-y-auto p-10 pb-32">
+<!-- Editorial Header Section -->
+<div class="flex justify-between items-start mb-12">
+<div class="space-y-2">
+<div class="flex items-center gap-3 mb-2">
+<span class="bg-primary-container text-on-primary-container text-[10px] font-black px-2 py-1 rounded uppercase tracking-widest">CRITICAL</span>
+<span class="text-slate-400 font-bold text-sm tracking-widest">QIR #882-AF-2024</span>
+</div>
+<h1 class="text-4xl font-extrabold tracking-tight text-on-surface leading-tight">D2: Problem Description</h1>
+<p class="text-slate-500 max-w-2xl font-medium">Define the problem precisely by describing it in terms of what, where, when, who, how, and how many (5W2H). This serves as the foundation for the entire 8D investigation.</p>
+</div>
+<div class="bg-surface-container-high p-6 rounded-md w-72">
+<div class="space-y-4">
+<div>
+<p class="text-[10px] font-black text-secondary tracking-widest uppercase">Report Owner</p>
+<p class="text-sm font-bold text-on-surface">Production Unit B-12</p>
+</div>
+<div>
+<p class="text-[10px] font-black text-secondary tracking-widest uppercase">Target Completion</p>
+<p class="text-sm font-bold text-on-surface">Oct 24, 2023</p>
+</div>
+<div>
+<p class="text-[10px] font-black text-secondary tracking-widest uppercase">Safety Impact</p>
+<span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-error text-white text-[10px] font-bold">HIGH RISK</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bento Grid Content Area -->
+<div class="grid grid-cols-12 gap-8">
+<!-- 5W2H Matrix -->
+<div class="col-span-12 lg:col-span-8 space-y-8">
+<div class="bg-surface-container-lowest p-8 rounded-md shadow-sm border-l-4 border-primary">
+<div class="flex items-center gap-2 mb-8">
+<span class="material-symbols-outlined text-primary" data-icon="fact_check">fact_check</span>
+<h2 class="text-lg font-bold text-on-surface">5W2H Problem Definition</h2>
+</div>
+<div class="grid grid-cols-2 gap-8">
+<!-- WHAT -->
+<div class="space-y-2">
+<label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">WHAT (Object/Defect)</label>
+<textarea class="w-full bg-surface-container-low border-none rounded-md p-4 text-sm focus:ring-2 focus:ring-primary h-32" placeholder="Describe the object and the defect observed..." rows="3"></textarea>
+</div>
+<!-- WHERE -->
+<div class="space-y-2">
+<label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">WHERE (Location/Process)</label>
+<textarea class="w-full bg-surface-container-low border-none rounded-md p-4 text-sm focus:ring-2 focus:ring-primary h-32" placeholder="Where exactly was the defect found?" rows="3"></textarea>
+</div>
+<!-- WHEN -->
+<div class="space-y-2">
+<label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">WHEN (Time/Cycle)</label>
+<input class="w-full bg-surface-container-low border-none rounded-md p-4 text-sm focus:ring-2 focus:ring-primary" type="datetime-local"/>
+</div>
+<!-- WHO -->
+<div class="space-y-2">
+<label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">WHO (Personnel/Shift)</label>
+<input class="w-full bg-surface-container-low border-none rounded-md p-4 text-sm focus:ring-2 focus:ring-primary" placeholder="Who detected the issue?" type="text"/>
+</div>
+<!-- HOW -->
+<div class="space-y-2">
+<label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">HOW (Method/Mode)</label>
+<textarea class="w-full bg-surface-container-low border-none rounded-md p-4 text-sm focus:ring-2 focus:ring-primary h-32" placeholder="How was the problem detected?" rows="3"></textarea>
+</div>
+<!-- HOW MANY -->
+<div class="space-y-2">
+<label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">HOW MANY (Quantity/Trend)</label>
+<div class="relative">
+<input class="w-full bg-surface-container-low border-none rounded-md p-4 text-sm focus:ring-2 focus:ring-primary" placeholder="Total defective units" type="number"/>
+<span class="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">UNITS</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Evidence & Images Side -->
+<div class="col-span-12 lg:col-span-4 space-y-8">
+<!-- Industrial Upload Zone -->
+<div class="bg-white p-8 rounded-md shadow-sm border-t-4 border-slate-300">
+<div class="flex items-center gap-2 mb-6">
+<span class="material-symbols-outlined text-tertiary" data-icon="image">image</span>
+<h2 class="text-lg font-bold text-on-surface">Evidence &amp; Images</h2>
+</div>
+<div class="aspect-square border-2 border-dashed border-slate-200 rounded-lg flex flex-col items-center justify-center p-8 bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer group">
+<div class="w-16 h-16 rounded-full bg-white flex items-center justify-center shadow-sm mb-4 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl text-slate-400" data-icon="add_a_photo">add_a_photo</span>
+</div>
+<p class="text-sm font-bold text-on-surface text-center">Industrial Tap-to-Upload</p>
+<p class="text-[10px] text-slate-400 text-center mt-2 uppercase tracking-widest">Capture directly from Tablet or Drop files here</p>
+</div>
+<div class="mt-6 grid grid-cols-2 gap-4">
+<div class="relative group aspect-video rounded-md overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="close-up of industrial electrical wiring harness with a visible crimping defect on a white inspection table" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfx1I00rEomoV5UJHIyLu2i3a2wXjMS_PI3dyPdX_7jsjHD_bUNBZkB6G0ojr0g81j2j76iD12CU_aKAzdXNedlHqs6ztu3_78crNPPdKaN8a-wVhSF07xiKEcpCM1eC0uZOWbq5D7Q1ivpSbBpU8462V09bTW_KHDpCgWNaavw6BVxqeAVjJNVS-pczSRrM6TNIB9Vi93bAP7yTXeXrcN3WAHqLzvo1H8SHGQZcL0L6HALACeF4EoZ-ewcP2VimshWu7aFT2a-g"/>
+<div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+<span class="material-symbols-outlined text-white cursor-pointer" data-icon="delete">delete</span>
+</div>
+</div>
+<div class="relative group aspect-video rounded-md overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="macro photo of a metallic automotive connector showing signs of thermal stress and slight discoloration" src="https://lh3.googleusercontent.com/aida-public/AB6AXuApPKA5V1uYyatYvyXAEBpJ_Zsm1Vfm3OAklJs5seeiH2JNtf3cwu94LVeHWyPGj2fggpnVJ2IFco-knUf3IEYyssw8kCyBfHvxqQ7LJ2EJbIob_2if5IwMrnn1byYXtcx6_fGBHiA-DUm58tUSO0mhfYbkNO5CUkVRemFQ_3QmZGgQ2AsRnmGIxMCIOOhuj08ea_jK3MCMkgxv1zpy9SPmM6JC9G8KQGPY81c4KhOhPAPPZmynRd09HiMQerU1IzulOO8BA2exaw"/>
+<div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+<span class="material-symbols-outlined text-white cursor-pointer" data-icon="delete">delete</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Guidelines Widget -->
+<div class="bg-surface-container-low p-6 rounded-md">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-slate-500" data-icon="info" style="font-variation-settings: 'FILL' 1;">info</span>
+<h3 class="text-xs font-black text-on-surface uppercase tracking-widest">D2 Requirements</h3>
+</div>
+<ul class="space-y-3">
+<li class="flex items-start gap-3 text-xs text-slate-600 leading-relaxed">
+<span class="material-symbols-outlined text-sm text-green-600" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                                Must include physical sample photos or clear digital evidence.
+                            </li>
+<li class="flex items-start gap-3 text-xs text-slate-600 leading-relaxed">
+<span class="material-symbols-outlined text-sm text-green-600" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                                Quantitative data (How Many) must match production logs.
+                            </li>
+<li class="flex items-start gap-3 text-xs text-slate-600 leading-relaxed">
+<span class="material-symbols-outlined text-sm text-slate-300" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+                                Comparative analysis: Is / Is Not description (Recommended).
+                            </li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<!-- Sticky Bottom Action Bar -->
+<div class="fixed bottom-0 left-64 right-0 h-20 bg-white/80 backdrop-blur-md border-t border-slate-200 z-40 px-10 flex items-center justify-between">
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-2 px-6 py-3 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-md transition-colors uppercase tracking-widest">
+<span class="material-symbols-outlined text-sm" data-icon="arrow_back">arrow_back</span>
+                    Back to D1
+                </button>
+<div class="h-6 w-px bg-slate-300"></div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-slate-400 text-sm" data-icon="sync">sync</span>
+<span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Auto-saved at 14:32</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="px-8 py-3 bg-slate-200 text-slate-700 text-xs font-bold rounded-md hover:bg-slate-300 transition-colors uppercase tracking-widest">
+                    Save Draft
+                </button>
+<button class="px-10 py-3 bg-gradient-to-r from-primary to-primary-container text-white text-xs font-black rounded-md shadow-lg shadow-red-700/20 hover:scale-105 active:scale-95 transition-all uppercase tracking-widest flex items-center gap-3">
+                    Confirm Step (D2)
+                    <span class="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+</main>
+</body></html>

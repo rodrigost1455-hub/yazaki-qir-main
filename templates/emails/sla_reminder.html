@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Alerta SLA — QMS Yazaki</title>
+</head>
+<body style="margin:0;padding:0;background:#F4F4F4;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+
+  <!-- Wrapper -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#F4F4F4;padding:32px 0;">
+    <tr>
+      <td align="center">
+        <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+
+          <!-- Header -->
+          <tr>
+            <td style="background:#1A2C5B;padding:24px 32px;">
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td>
+                    <!-- Yazaki Logo text -->
+                    <table cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td style="width:0;height:0;border-left:0;border-right:14px solid transparent;border-top:24px solid #C8102E;display:inline-block;"></td>
+                        <td style="padding-left:8px;">
+                          <span style="color:#FFFFFF;font-size:22px;font-weight:900;letter-spacing:3px;">YAZAKI</span>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="right">
+                    <span style="color:rgba(255,255,255,0.5);font-size:11px;font-weight:500;">Quality Management System</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Alert Banner -->
+          {% if status == "VENCIDO" %}
+          <tr>
+            <td style="background:#C8102E;padding:12px 32px;text-align:center;">
+              <span style="color:#FFFFFF;font-size:13px;font-weight:700;letter-spacing:1px;">
+                ⚠️ CLAIM VENCIDO — ACCIÓN INMEDIATA REQUERIDA
+              </span>
+            </td>
+          </tr>
+          {% elif status == "HOY" %}
+          <tr>
+            <td style="background:#D97706;padding:12px 32px;text-align:center;">
+              <span style="color:#FFFFFF;font-size:13px;font-weight:700;letter-spacing:1px;">
+                🔴 VENCE HOY — ACTUALIZA EL SISTEMA AHORA
+              </span>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td style="background:#92400E;padding:10px 32px;text-align:center;">
+              <span style="color:#FEF3C7;font-size:12px;font-weight:600;">
+                🟡 RECORDATORIO SLA — {{ abs_days }} día(s) restantes
+              </span>
+            </td>
+          </tr>
+          {% endif %}
+
+          <!-- Body -->
+          <tr>
+            <td style="padding:32px;">
+
+              <!-- Greeting -->
+              <p style="color:#1A2C5B;font-size:16px;font-weight:700;margin:0 0 8px 0;">
+                Hola, {{ engineer_name }}.
+              </p>
+              <p style="color:#6B7280;font-size:14px;margin:0 0 24px 0;">
+                El siguiente reclamo de calidad requiere tu atención inmediata:
+              </p>
+
+              <!-- Claim Card -->
+              <table width="100%" cellpadding="0" cellspacing="0" style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:10px;overflow:hidden;margin-bottom:24px;">
+                <tr>
+                  <td style="background:#1A2C5B;padding:12px 20px;">
+                    <span style="color:#FFFFFF;font-size:15px;font-weight:800;letter-spacing:0.5px;">
+                      Claim #{{ control_number }}
+                    </span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:20px;">
+                    <table width="100%" cellpadding="0" cellspacing="0">
+
+                      <tr>
+                        <td style="padding:6px 0;border-bottom:1px solid #E5E7EB;">
+                          <span style="color:#9CA3AF;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Cliente / Planta</span><br/>
+                          <span style="color:#1F2937;font-size:14px;font-weight:600;margin-top:2px;display:block;">{{ customer_plant }}</span>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td style="padding:6px 0;border-bottom:1px solid #E5E7EB;">
+                          <span style="color:#9CA3AF;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Paso Actual 8D</span><br/>
+                          <span style="color:#1A2C5B;font-size:14px;font-weight:700;margin-top:2px;display:block;">{{ current_step }}</span>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td style="padding:6px 0;border-bottom:1px solid #E5E7EB;">
+                          <span style="color:#9CA3AF;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Tipo de SLA</span><br/>
+                          <span style="color:#1F2937;font-size:14px;font-weight:600;margin-top:2px;display:block;">{{ scope }}</span>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td style="padding:6px 0;">
+                          <span style="color:#9CA3AF;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Fecha Límite ({{ scope }})</span><br/>
+                          <span style="font-size:16px;font-weight:800;margin-top:2px;display:block;
+                            {% if status == 'VENCIDO' %}color:#C8102E;
+                            {% elif status == 'HOY' %}color:#D97706;
+                            {% else %}color:#1A2C5B;{% endif %}">
+                            {{ due_date_str }}
+                          </span>
+                        </td>
+                      </tr>
+
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- SLA Status Message -->
+              {% if status == "VENCIDO" %}
+              <table width="100%" cellpadding="0" cellspacing="0" style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;margin-bottom:24px;">
+                <tr><td style="padding:14px 18px;">
+                  <p style="color:#991B1B;font-size:13px;margin:0;font-weight:600;">
+                    ❌ Este claim lleva <strong>{{ abs_days }} día(s) vencido</strong>. Es necesario actualizar el sistema de inmediato y escalar con tu supervisor.
+                  </p>
+                </td></tr>
+              </table>
+              {% elif status == "HOY" %}
+              <table width="100%" cellpadding="0" cellspacing="0" style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;margin-bottom:24px;">
+                <tr><td style="padding:14px 18px;">
+                  <p style="color:#92400E;font-size:13px;margin:0;font-weight:600;">
+                    ⏰ El SLA vence <strong>hoy</strong>. Actualiza el sistema antes de finalizar tu turno.
+                  </p>
+                </td></tr>
+              </table>
+              {% else %}
+              <table width="100%" cellpadding="0" cellspacing="0" style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;margin-bottom:24px;">
+                <tr><td style="padding:14px 18px;">
+                  <p style="color:#92400E;font-size:13px;margin:0;font-weight:600;">
+                    📅 Tienes <strong>{{ abs_days }} día(s)</strong> para completar el siguiente paso del proceso 8D. Por favor actualiza el sistema a tiempo.
+                  </p>
+                </td></tr>
+              </table>
+              {% endif %}
+
+              <!-- CTA Button -->
+              {% if claim_url %}
+              <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
+                <tr>
+                  <td align="center">
+                    <a href="{{ claim_url }}"
+                       style="display:inline-block;background:#C8102E;color:#FFFFFF;font-size:14px;font-weight:700;padding:14px 32px;border-radius:8px;text-decoration:none;letter-spacing:0.5px;">
+                      Abrir Claim en el Sistema →
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              {% endif %}
+
+              <!-- Divider -->
+              <hr style="border:none;border-top:1px solid #E5E7EB;margin:24px 0;"/>
+
+              <!-- Footer note -->
+              <p style="color:#9CA3AF;font-size:12px;margin:0;line-height:1.6;">
+                Este es un correo automático generado por el <strong>Quality Management System</strong> de Yazaki Componentes de México.
+                Por favor no respondas a este mensaje. Si tienes preguntas, contacta a tu supervisor de calidad.
+              </p>
+
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background:#F9FAFB;border-top:1px solid #E5E7EB;padding:16px 32px;">
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td>
+                    <span style="color:#9CA3AF;font-size:11px;">
+                      © Yazaki Componentes de México — Uso interno exclusivo
+                    </span>
+                  </td>
+                  <td align="right">
+                    <span style="color:#9CA3AF;font-size:11px;">QMS v2.0</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>
